@@ -25,6 +25,11 @@ const x = t(idioma), s = sobre[idioma];
         <h2>{s.herramientas.titulo}</h2>
         <dl class="grupos">{s.herramientas.grupos.map(([grupo, cosas]) => <div><dt>{grupo}</dt><dd>{cosas}</dd></div>)}</dl>
       </section>
+      <section data-carga id="web">
+        <h2>{s.web.titulo}<span class="ancla" data-guia="web"></span></h2>
+        <div class="prosa">{s.web.parrafos.map((p) => <p>{p}</p>)}</div>
+        <div class="botones"><a class="boton" href={SITIO.repositorio} rel="noopener"><Icono nombre="codigo" />{s.web.codigo}</a></div>
+      </section>
       <section data-carga id="contacto">
         <h2>{s.contacto.titulo}<span class="ancla" data-guia="contacto"></span></h2>
         <p>{SITIO.correo ? s.contacto.conCorreo : s.contacto.sinCorreo}</p>

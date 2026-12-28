@@ -391,7 +391,7 @@ panel.addEventListener('click', (e) => {
   const buscar = (g: string) => document.querySelector<HTMLElement>(`[data-guia="${g}"]`);
   if (cual === 'dormir') dormir(true);
   if (cual === 'quien') decir('quien', buscar('quien'));
-  if (cual === 'como') decir('claude');
+  if (cual === 'como') decir('web', buscar('web'));
   if (cual === 'contacto') decir('contacto', buscar('contacto'));
   if (cual === 'repetir') { guardar('sessionStorage', 'entrada', ''); guardar('sessionStorage', 'dichas', ''); location.assign(ruta(idioma, 'inicio')); }
   if (cual === 'proyectos') {

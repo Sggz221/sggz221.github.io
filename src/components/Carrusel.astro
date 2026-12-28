@@ -24,7 +24,7 @@ const portadas = await Promise.all(proyectos.map(async (p) => p.data.imagen
         <div class:list={['ficha', { activa: i === 0 }]} data-ficha={slug(p)} data-portada={portadas[i]} data-titulo={p.data.titulo}>
           <span class="ancla" data-lado="izq"></span>
           <h3><a href={ruta(idioma, 'proyectos', slug(p))}>{p.data.titulo}<Icono nombre="derecha" /></a></h3>
-          <p class="suave">{p.data.resumen}</p>
+          <p class="suave">{p.data.enCurso && `${t(idioma).proyectos.enCurso}. `}{p.data.resumen}</p>
         </div>
       ))}
     </div>

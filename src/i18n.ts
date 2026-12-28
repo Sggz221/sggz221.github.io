@@ -23,6 +23,7 @@ export const TEXTOS = {
     otroIdioma: 'English',
     borrador: 'borrador',
     correo: 'Correo',
+    hecha: 'Cómo está hecha',
     inicio: {
       titular: 'Samuel Gómez, desarrollador backend',
       entradilla: 'Diseño APIs y sistemas en tiempo real. En mi tiempo libre hago apps para Mac y juegos web.',
@@ -34,7 +35,7 @@ export const TEXTOS = {
     proyectos: {
       descripcion: 'Proyectos de Samuel Gómez: qué son, qué decisiones tomé y dónde verlos.',
       entradilla: 'Qué es cada uno, qué problema tuve que resolver y por qué lo resolví así.',
-      visitar: 'Visitar la web', siguiente: 'Siguiente proyecto', cuando: 'Cuándo', papel: 'Mi papel', stack: 'Tecnologías',
+      visitar: 'Visitar la web', siguiente: 'Siguiente proyecto', estado: 'Estado', enCurso: 'En desarrollo', cuando: 'Cuándo', papel: 'Mi papel', stack: 'Tecnologías',
     },
     blog: {
       descripcion: 'Notas de Samuel Gómez sobre lo que construye y lo que aprende.',
@@ -45,11 +46,12 @@ export const TEXTOS = {
     terminal: {
       nombre: 'Terminal de inicio', titulo: 'portfolio, zsh', entrada: 'Escribe un comando o pulsa Enter',
       datos: { oficio: 'Oficio', backend: 'Backend', proyectos: 'Proyectos', entradas: 'Entradas', proceso: 'Proceso' },
+      stack: 'Astro, TypeScript, WebGL, Canvas 2D, Web Audio, Motion\nVoz: ElevenLabs. Publicada con GitHub Actions y GitHub Pages.',
       oficio: 'desarrollador backend',
       empezar: 'Empezar', confirmar: 'Confirmar', tecla: 'Enter', saltar: 'Ir directamente a la web',
       idioma: 'Idioma', sonido: 'Sonido', si: 'con voz', no: 'en silencio',
       cargas: ['Leyendo los proyectos', 'Colocando los puntos', 'Horneando el donut'],
-      ayuda: 'Puedes usar: npm run portfolio, whoami, ls proyectos, clear y exit.', desconocido: 'zsh: comando no encontrado:', ronca: 'donut.c   3,14 % CPU   girando',
+      ayuda: 'Puedes usar: npm run portfolio, whoami, ls proyectos, stack, clear y exit.', desconocido: 'zsh: comando no encontrado:', ronca: 'donut.c   3,14 % CPU   girando',
     },
     presentacion: {
       nombre: 'Presentación', siguiente: 'Siguiente', saltar: 'Saltar', toque: 'Dar un toque al asistente',
@@ -71,6 +73,7 @@ export const TEXTOS = {
     otroIdioma: 'Español',
     borrador: 'draft',
     correo: 'Email',
+    hecha: 'How it is made',
     inicio: {
       titular: 'Samuel Gómez, backend developer',
       entradilla: 'I design APIs and real-time systems. In my spare time I make Mac apps and web games.',
@@ -82,7 +85,7 @@ export const TEXTOS = {
     proyectos: {
       descripcion: 'Projects by Samuel Gómez: what they are, the decisions behind them and where to see them.',
       entradilla: 'What each one is, the problem I had to solve and why I solved it that way.',
-      visitar: 'Visit the site', siguiente: 'Next project', cuando: 'When', papel: 'My role', stack: 'Built with',
+      visitar: 'Visit the site', siguiente: 'Next project', estado: 'Status', enCurso: 'In progress', cuando: 'When', papel: 'My role', stack: 'Built with',
     },
     blog: {
       descripcion: 'Notes by Samuel Gómez on what he builds and what he learns.',
@@ -93,11 +96,12 @@ export const TEXTOS = {
     terminal: {
       nombre: 'Start terminal', titulo: 'portfolio, zsh', entrada: 'Type a command or press Enter',
       datos: { oficio: 'Role', backend: 'Backend', proyectos: 'Projects', entradas: 'Posts', proceso: 'Process' },
+      stack: 'Astro, TypeScript, WebGL, Canvas 2D, Web Audio, Motion\nVoice: ElevenLabs. Published with GitHub Actions and GitHub Pages.',
       oficio: 'backend developer',
       empezar: 'Start', confirmar: 'Confirm', tecla: 'Enter', saltar: 'Go straight to the site',
       idioma: 'Language', sonido: 'Sound', si: 'with voice', no: 'silent',
       cargas: ['Reading the projects', 'Placing the dots', 'Baking the donut'],
-      ayuda: 'You can use: npm run portfolio, whoami, ls projects, clear and exit.', desconocido: 'zsh: command not found:', ronca: 'donut.c   3.14 % CPU   spinning',
+      ayuda: 'You can use: npm run portfolio, whoami, ls projects, stack, clear and exit.', desconocido: 'zsh: command not found:', ronca: 'donut.c   3.14 % CPU   spinning',
     },
     presentacion: {
       nombre: 'Introduction', siguiente: 'Next', saltar: 'Skip', toque: 'Give the assistant a poke',

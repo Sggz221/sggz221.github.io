@@ -27,6 +27,7 @@ const proyectos = defineCollection({
       imagenAlt: z.string().default(''),
       web: z.url().optional(),
       codigo: z.array(z.object({ nombre: z.string(), url: z.url() })).default([]),
+      enCurso: z.boolean().default(false),
       destacado: z.boolean().default(false),
       orden: z.number().default(99),
       borrador: z.boolean().default(false),

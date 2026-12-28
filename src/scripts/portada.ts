@@ -107,6 +107,7 @@ alEntrar((senal) => {
     if (c === 'whoami') imprimir(`samuel gómez, ${x().oficio}`);
     else if (/^ls( |$)/.test(c)) imprimir(caja.dataset.proyectos!);
     else if (/^(help|ayuda|man)/.test(c)) imprimir(x().ayuda);
+    else if (/^(stack|npm (ls|list))$/.test(c)) imprimir(x().stack);
     else if (/^(ps|top)( |$)/.test(c)) imprimir(x().ronca);
     else if (/^sudo /.test(c)) imprimir(idioma === 'es' ? 'Buen intento.' : 'Nice try.');
     else imprimir(`${x().desconocido} ${o.trim().split(' ')[0]}`);

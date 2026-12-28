@@ -87,6 +87,7 @@ const esInicio = actual === ruta(idioma, 'inicio');
           {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}><Icono nombre="correo" />{x.correo}</a></li>}
           <li><a href={SITIO.linkedin} rel="me noopener" data-contacto><Icono nombre="linkedin" />LinkedIn</a></li>
           <li><a href={SITIO.github} rel="me noopener"><Icono nombre="github" />GitHub</a></li>
+          <li><a href={`${ruta(idioma, 'sobre')}#web`}><Icono nombre="codigo" />{x.hecha}</a></li>
           <li><a href={rss[idioma]}><Icono nombre="rss" />RSS</a></li>
         </ul>
       </div>
@@ -118,7 +119,7 @@ const esInicio = actual === ruta(idioma, 'inicio');
   [data-sonido][aria-pressed='true'] :global([data-icono='volumen']) { display: inline-flex; }
   footer { margin-top: clamp(5rem, 12vw, 8rem); border-top: 1px solid var(--linea); }
   .pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; padding-block: 1.4rem; color: var(--suave); font-size: .98rem; }
-  .pie ul { display: flex; gap: 1.4rem; padding: 0; list-style: none; }
+  .pie ul { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 0; list-style: none; }
   .pie li a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none; }
   .pie a:hover { color: var(--texto); }
   @media (max-width: 760px) {

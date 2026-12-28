@@ -21,7 +21,7 @@ const otros = todos.filter((p) => !p.data.imagen);
       <ul>
         {otros.map((p) => (
           <li data-carga>
-            <h2><a href={ruta(idioma, 'proyectos', slug(p))}>{p.data.titulo}</a>{p.data.borrador && ` (${x.borrador})`}</h2>
+            <h2><a href={ruta(idioma, 'proyectos', slug(p))}>{p.data.titulo}</a>{p.data.borrador && ` (${x.borrador})`}{p.data.enCurso && <span class="suave"> ({x.proyectos.enCurso.toLowerCase()})</span>}</h2>
             <p class="suave">{p.data.resumen}</p>
           </li>
         ))}

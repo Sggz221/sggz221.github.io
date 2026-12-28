@@ -35,6 +35,7 @@ const { Content } = await render(p);
     )}
     <div class="ancho contenido">
       <dl data-carga>
+        {d.enCurso && <div><dt>{x.proyectos.estado}</dt><dd>{x.proyectos.enCurso}</dd></div>}
         <div><dt>{x.proyectos.cuando}</dt><dd>{d.periodo}</dd></div>
         <div><dt>{x.proyectos.papel}</dt><dd>{d.papel}</dd></div>
         <div><dt>{x.proyectos.stack}</dt><dd>{d.stack.join(', ')}</dd></div>

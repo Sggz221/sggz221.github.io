@@ -1,5 +1,5 @@
 // Lo que dice el asistente y en qué segundo de /voz/{idioma}.mp3 está cada frase.
-// Las que llevan `pista` están en otro archivo: /voz/intro-{idioma}.mp3.
+// Las que llevan `pista` están en otro archivo: /voz/intro-{idioma}.mp3 o /voz/extra-{idioma}.mp3.
 // En español, «Samuel» se graba escrito «Samuél» para que el acento caiga al final.
 // Si cambias un texto, hay que volver a grabar esa pista: mientras tanto se verá solo el subtítulo.
 import type { Idioma } from '../i18n';
@@ -13,6 +13,8 @@ export const GUION = {
     cosquillas: { texto: '¡Eh, que hace cosquillas!', tramo: [18.03, 20.5], pista: 'intro-' },
     destino: { texto: 'Bueno, ¿por dónde quieres empezar?', tramo: [21.42, 23.42], pista: 'intro-' },
     contigo: { texto: 'Perfecto. Voy contigo.', tramo: [24.44, 26.4], pista: 'intro-' },
+    'shorts-studio': { texto: 'Shorts Studio es lo último de Samuel, y sigue en obras. Es una app de Mac que lleva un vídeo en 3D del guion al render.', tramo: [0, 7.39], pista: 'extra-' },
+    web: { texto: 'Samuel ha hecho esta web con Astro y TypeScript, con la ayuda de Claude Code. El mar de puntos y la lente son WebGL, y mi voz es de ElevenLabs.', tramo: [8.63, 18.1], pista: 'extra-' },
     hola: { texto: 'Hola. Soy el asistente de esta página. Te acompaño mientras conoces a Samuel, su autor.', tramo: [0, 5.54] },
     proyectos: { texto: 'Estos son los proyectos de Samuel. Haz clic en el que te interese y te lo cuento.', tramo: [7.08, 11.51] },
     freesla: { texto: 'Freesla convierte el notch del MacBook en una isla dinámica. Es lo primero que Samuel ha hecho en Swift.', tramo: [12.98, 18.96] },
@@ -34,6 +36,8 @@ export const GUION = {
     cosquillas: { texto: 'Hey, that tickles!', tramo: [17.12, 19.26], pista: 'intro-' },
     destino: { texto: 'So, where do you want to start?', tramo: [20.29, 22.0], pista: 'intro-' },
     contigo: { texto: "Perfect. I'll come with you.", tramo: [23.15, 24.98], pista: 'intro-' },
+    'shorts-studio': { texto: "Shorts Studio is Samuel's latest project, and it's still in progress. It's a Mac app that takes a 3D video from script to render.", tramo: [0, 8.2], pista: 'extra-' },
+    web: { texto: 'Samuel built this site with Astro and TypeScript, with help from Claude Code. The sea of dots and the lens are WebGL, and my voice comes from ElevenLabs.', tramo: [9.3, 18.55], pista: 'extra-' },
     hola: { texto: "Hi. I'm this page's assistant. I'll keep you company while you get to know Samuel, its author.", tramo: [0, 5.31] },
     proyectos: { texto: "These are Samuel's projects. Click on the one you like and I'll tell you about it.", tramo: [6.37, 10.47] },
     freesla: { texto: "Freesla turns the MacBook notch into a dynamic island. It's the first thing Samuel has built in Swift.", tramo: [11.51, 17.36] },

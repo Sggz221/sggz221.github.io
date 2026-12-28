@@ -18,7 +18,7 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/content/proyectos/img/`: capturas, en proporción 5:3
 - `src/config.ts`: nombre, enlaces y correo
 - `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí»
-- `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`
+- `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`; las añadidas después, en `extra-{es,en}.mp3`
 - `src/styles/global.css`: variables de color, tipografía y estilos comunes
 - `src/components/Retrato.astro`: retrato en puntos. La foto es `src/assets/perfil.png` y los puntos salen de `perfil-trama.png`, la misma en gris y con el fondo a negro. Si cambias una, cambia la otra. Sin foto dibuja las iniciales
 - `src/components/Muro.astro` y `Tarjeta.astro`: muro de proyectos y cada lámina
@@ -41,6 +41,8 @@ La web usa `ClientRouter` para que el asistente y su voz no se corten. Los módu
 
 - Todo texto visible existe en español y en inglés. Si cambias uno, cambia el otro. Al traducir no añadas ni quites datos.
 - Los textos van en primera persona, salvo los del asistente. Hablan en nombre de Samuel: no inventes hechos, cifras, opiniones ni experiencias. Si falta un dato, pregúntalo.
+- Un proyecto a medias se publica con `enCurso: true`, que muestra «En desarrollo».
+- La sección «Cómo está hecha esta web» de «Sobre mí» y el comando `stack` de la terminal dicen qué tecnologías usa la web. Si cambian, actualízalos.
 - Un borrador empieza por `_` y lleva `borrador: true`. Git lo ignora.
 - No menciones proyectos de empresas o clientes sin que Samuel lo pida.
 - Nada de claves, datos personales ni detalles de infraestructura.

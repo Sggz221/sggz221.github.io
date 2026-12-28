@@ -5,6 +5,7 @@ interface Sobre {
   // `corto` es lo que escribe la matriz de puntos, en dos líneas.
   trayectoria: { titulo: string; etapas: { cuando: string; corto: [string, string]; que: string }[] };
   herramientas: { titulo: string; grupos: [string, string][] };
+  web: { titulo: string; parrafos: string[]; codigo: string };
   contacto: { titulo: string; conCorreo: string; sinCorreo: string; correo: string; linkedin: string };
 }
 
@@ -28,6 +29,12 @@ export const sobre: Record<Idioma, Sobre> = {
       ['APIs y tiempo real', 'REST, GraphQL, SignalR y Socket.IO'], ['Frontend', 'TypeScript, Angular, React y Astro'],
       ['Escritorio', 'Swift y SwiftUI'], ['Despliegue', 'Docker, Nginx, GitHub Actions y Railway'],
     ] },
+    web: { titulo: 'Cómo está hecha esta web', parrafos: [
+      'Es un sitio estático hecho con Astro y TypeScript, con CSS propio y sin framework de interfaz. Los textos son archivos Markdown y de TypeScript, en español y en inglés.',
+      'El mar de puntos del fondo y la lente del carrusel están en WebGL. El asistente, el donut y el retrato se dibujan con Canvas 2D. Los muelles y las animaciones de desplazamiento usan Motion.',
+      'Los clics y los roces se generan al momento con Web Audio. La voz del asistente es de ElevenLabs.',
+      'La he hecho con la ayuda de Claude Code. Cada cambio que subo al repositorio se compila y se publica solo, con GitHub Actions y GitHub Pages.',
+    ], codigo: 'Ver el código' },
     contacto: { titulo: 'Contacto', conCorreo: 'Puedes escribirme por correo o por LinkedIn.', sinCorreo: 'La forma más directa de escribirme es LinkedIn.', correo: 'Enviar un correo', linkedin: 'Escribirme en LinkedIn' },
   },
   en: {
@@ -49,6 +56,12 @@ export const sobre: Record<Idioma, Sobre> = {
       ['APIs and real time', 'REST, GraphQL, SignalR and Socket.IO'], ['Frontend', 'TypeScript, Angular, React and Astro'],
       ['Desktop', 'Swift and SwiftUI'], ['Deployment', 'Docker, Nginx, GitHub Actions and Railway'],
     ] },
+    web: { titulo: 'How this site is made', parrafos: [
+      'It is a static site built with Astro and TypeScript, with its own CSS and no UI framework. The texts are Markdown and TypeScript files, in Spanish and in English.',
+      'The sea of dots in the background and the carousel lens run on WebGL. The assistant, the donut and the portrait are drawn with Canvas 2D. Springs and scroll animations use Motion.',
+      'Clicks and hovers are synthesised on the spot with Web Audio. The assistant\'s voice comes from ElevenLabs.',
+      'I made it with help from Claude Code. Every change I push to the repository is built and published automatically, with GitHub Actions and GitHub Pages.',
+    ], codigo: 'See the code' },
     contacto: { titulo: 'Contact', conCorreo: 'You can reach me by email or on LinkedIn.', sinCorreo: 'The quickest way to reach me is LinkedIn.', correo: 'Send an email', linkedin: 'Message me on LinkedIn' },
   },
 };
