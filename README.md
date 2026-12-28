@@ -39,7 +39,7 @@ El texto, en Markdown.
 
 **Un borrador:** empieza el nombre del archivo por `_` (por ejemplo, `es/_mi-entrada.md`) y pon `borrador: true` en la cabecera. Se ve en local y Git lo ignora, así que no llega al repositorio. Para publicarlo, quita las dos cosas.
 
-**Tu foto:** guárdala como `src/assets/perfil.jpg` (también vale `.png` o `.webp`), en vertical y con el fondo oscuro si puedes. Sustituye a las iniciales de la portada: se ve como una trama de puntos y la foto aparece bajo el puntero. Al hacer clic o tocarla se ve entera.
+**Tu foto:** es `src/assets/perfil.png`. La portada la dibuja con puntos a partir de `perfil-trama.png`, una versión en gris con el fondo negro, y enseña la foto real bajo el puntero o al tocarla. Si cambias la foto, cambia también la trama o bórrala: sin ella, los puntos salen de la propia foto.
 
 **Tu correo y enlaces:** `src/config.ts`.
 

@@ -20,7 +20,7 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí»
 - `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`
 - `src/styles/global.css`: variables de color, tipografía y estilos comunes
-- `src/components/Retrato.astro`: retrato en puntos. Usa `src/assets/perfil.*` si existe
+- `src/components/Retrato.astro`: retrato en puntos. La foto es `src/assets/perfil.png` y los puntos salen de `perfil-trama.png`, la misma en gris y con el fondo a negro. Si cambias una, cambia la otra. Sin foto dibuja las iniciales
 - `src/components/Muro.astro` y `Tarjeta.astro`: muro de proyectos y cada lámina
 - `src/components/Trayectoria.astro`: trayectoria animada con el desplazamiento
 - `src/components/Portada.astro` y `src/scripts/portada.ts`: terminal y presentación, una vez por sesión
