@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import ListaEntradas from '../components/ListaEntradas.astro';
+import { entradas } from '../contenido';
+import { ruta, t, type Idioma } from '../i18n';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const x = t(idioma);
+---
+<Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'blog')} titulo={x.menu.blog} descripcion={x.blog.descripcion}>
+  <div class="ancho">
+    <header class="cabecera-pagina" data-carga>
+      <h1>{x.menu.blog}<span class="ancla" data-guia="blog"></span></h1>
+      <p>{x.blog.entradilla}</p>
+    </header>
+    <ListaEntradas idioma={idioma} entradas={await entradas(idioma)} nivel="h2" />
+  </div>
+</Base>
+<style>h1 .ancla { margin-left: 4rem; }</style>

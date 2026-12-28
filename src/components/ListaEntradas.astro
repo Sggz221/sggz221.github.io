@@ -1,29 +1,34 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { fecha } from '../config';
-interface Props { entradas: CollectionEntry<'blog'>[]; nivel?: 'h2' | 'h3' }
-const { entradas, nivel: Titulo = 'h3' } = Astro.props;
+import { slug } from '../contenido';
+import { ruta, t, type Idioma } from '../i18n';
+interface Props { idioma: Idioma; entradas: CollectionEntry<'blog'>[]; nivel?: 'h2' | 'h3' }
+const { idioma, entradas, nivel: Titulo = 'h3' } = Astro.props;
 ---
 <ul>
   {entradas.map((e) => (
-    <li>
-      <time datetime={e.data.fecha.toISOString().slice(0, 10)}>{fecha(e.data.fecha)}</time>
-      <div>
-        <Titulo class="titulo"><a href={`/blog/${e.id}/`}>{e.data.titulo}</a>{e.data.borrador && ' (borrador)'}</Titulo>
-        <p class="suave">{e.data.resumen}</p>
-      </div>
+    <li data-carga data-hueco>
+      <Titulo class="titulo"><a href={ruta(idioma, 'blog', slug(e))}>{e.data.titulo}</a>{e.data.borrador && ` (${t(idioma).borrador})`}</Titulo>
+      <p class="suave">{e.data.resumen}</p>
+      <time datetime={e.data.fecha.toISOString().slice(0, 10)}>{fecha(e.data.fecha, idioma)}</time>
     </li>
   ))}
 </ul>
 <style>
-  ul { list-style: none; padding: 0; border-top: 1px solid var(--linea); }
-  li { position: relative; display: grid; grid-template-columns: 13rem 1fr; gap: .4rem 1.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--linea); transition: border-color .25s; }
-  li:hover { border-color: var(--acento); }
-  time { color: var(--suave); }
-  .titulo { font-size: 1.3rem; margin-bottom: .4rem; }
-  a { text-decoration: none; transition: color .2s; }
-  a::after { content: ''; position: absolute; inset: 0; }
-  li:hover a { color: var(--acento); }
-  p { max-width: 42em; }
-  @media (max-width: 700px) { li { grid-template-columns: 1fr; } }
+  ul { list-style: none; padding: 0; display: grid; gap: 2.6rem; }
+  li { position: relative; }
+  .titulo { font-size: clamp(1.45rem, 1.3rem + .6vw, 1.75rem); }
+  a { text-decoration: none; }
+  /* Tres puntos entran por la izquierda y empujan la fila. */
+  li::before { content: ''; position: absolute; left: 0; top: .75rem; width: 22px; height: 6px; background: radial-gradient(circle at 3px 3px, var(--acento) 2px, transparent 2.6px) 0 0 / 8px 6px; clip-path: inset(0 100% 0 0); transition: clip-path .4s cubic-bezier(.5, 0, .2, 1); }
+  li > * { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    li:hover::before { clip-path: inset(0); }
+    li:hover > * { transform: translateX(34px); }
+  }
+  a::after { content: ''; position: absolute; inset: -.6rem 0; }
+  li:hover a, a:focus-visible { color: var(--acento); }
+  p { margin-top: .4rem; max-width: 36em; line-height: 1.5; }
+  time { display: block; margin-top: .35rem; font-size: 1rem; color: var(--suave); opacity: .8; }
 </style>

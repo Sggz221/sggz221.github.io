@@ -1,19 +1,17 @@
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/source-serif-4/opsz.css';
 
 :root {
   color-scheme: dark;
-  --fondo: #1a1813;
-  --superficie: #211e18;
-  --linea: #393429;
-  --punto: #4a4435;
-  --texto: #efe3c4;
-  --suave: #b3a789;
-  --acento: #e3c67f;
-  --fuente: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --fondo: #0c0b08;
+  --superficie: #161410;
+  --linea: #2b2820;
+  --punto: #3a362b;
+  --texto: #fdf6e3;
+  --suave: #d2c9b2;
+  --acento: #fbe9b4;
+  --fuente: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --paso: 22px;
 }
-
-@view-transition { navigation: auto; }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -24,19 +22,23 @@ body {
   flex-direction: column;
   background: var(--fondo);
   color: var(--texto);
-  font: 400 1.0625rem/1.65 var(--fuente);
+  font: 400 1.125rem/1.6 var(--fuente);
+  /* Corte óptico intermedio: trazos robustos también en los titulares */
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 17;
   -webkit-font-smoothing: antialiased;
 }
-main { flex: 1; }
+[id] { scroll-margin-top: 5.5rem; }
+main { flex: 1; overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--punto); transition: text-decoration-color .2s, color .2s; }
 a:hover { text-decoration-color: var(--acento); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 4px; }
 ::selection { background: var(--acento); color: var(--fondo); }
-h1, h2, h3 { font-weight: 560; line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; }
-h1 { font-size: clamp(2.35rem, 1.5rem + 3.4vw, 4rem); line-height: 1.04; letter-spacing: -.034em; }
-h2 { font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem); }
-h3 { font-size: 1.3rem; }
+h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -.018em; text-wrap: balance; }
+h1 { font-size: clamp(2.35rem, 1.6rem + 2.9vw, 3.9rem); line-height: 1.06; letter-spacing: -.026em; }
+h2 { font-size: clamp(1.7rem, 1.4rem + 1.1vw, 2.25rem); }
+h3 { font-size: 1.4rem; }
 p { text-wrap: pretty; }
 
 /* Retícula de puntos: una capa fija y otra que se ilumina bajo el puntero. */
@@ -45,13 +47,14 @@ p { text-wrap: pretty; }
   background-image: radial-gradient(circle, var(--punto) 1px, transparent 1.4px);
   background-size: var(--paso) var(--paso);
 }
-.reticula { opacity: .42; }
+.reticula { opacity: .5; }
+.campo { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .reticula::after {
   content: '';
   background-image: radial-gradient(circle, var(--acento) 1.1px, transparent 1.6px);
   opacity: 0;
   transition: opacity .5s;
-  mask-image: radial-gradient(190px circle at var(--rx, 50%) var(--ry, 50%), #000, transparent);
+  mask-image: radial-gradient(150px circle at var(--rx, 50%) var(--ry, 50%), #000, transparent);
 }
 .reticula.activa::after { opacity: 1; }
 
@@ -61,36 +64,104 @@ p { text-wrap: pretty; }
 .saltar { position: absolute; left: 1rem; top: -4rem; background: var(--acento); color: var(--fondo); padding: .5rem 1rem; border-radius: 6px; z-index: 9; }
 .saltar:focus { top: 1rem; }
 
+/* La luz nace en el puntero (--bx, --by) y crece con --luz. Siempre recortada a la forma del botón. */
+@property --luz { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --base { syntax: '<color>'; inherits: true; initial-value: #0c0b08; }
 .boton {
-  display: inline-flex; align-items: center; min-height: 46px; padding: .5rem 1.25rem;
+  --base: var(--fondo); --foco: rgb(251 233 180 / .2); --canto: var(--acento);
+  position: relative;
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: .5rem 1.25rem;
   border-radius: 8px; border: 1px solid var(--punto);
-  font-weight: 540; text-decoration: none; background: var(--fondo);
-  transition: border-color .2s, background-color .2s, color .2s;
+  font-weight: 500; text-decoration: none;
+  background: radial-gradient(circle var(--luz) at var(--bx, 50%) var(--by, 50%), var(--foco), transparent) border-box, var(--base) border-box;
+  translate: var(--imx, 0) var(--imy, 0);
+  transition: --luz .55s cubic-bezier(.2, .8, .2, 1), --base .4s, scale .5s cubic-bezier(.3, 1.9, .5, 1);
 }
-.boton:hover { border-color: var(--acento); }
-.boton.principal { background: var(--acento); border-color: var(--acento); color: #1a1813; }
-.boton.principal:hover { background: #f0d797; border-color: #f0d797; }
+.boton.principal { --base: var(--acento); --foco: #fffaf0; --canto: #fff; border-color: transparent; color: var(--fondo); }
+/* Canto: la misma luz, visible solo en el grosor del borde. */
+.boton::after {
+  content: ''; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle calc(var(--luz) * 1.15) at var(--bx, 50%) var(--by, 50%), var(--canto) 25%, transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.boton:focus-visible { --luz: 105px; scale: 1.07; }
+.boton.principal:focus-visible { --base: #ecd08a; }
+@media (hover: hover) {
+  .boton:hover { --luz: 105px; scale: 1.07; }
+  .boton.principal:hover { --base: #ecd08a; }
+}
+.boton:active { scale: 1.01; transition-duration: .55s, .4s, .12s; }
 .botones { display: flex; flex-wrap: wrap; gap: .75rem; }
 
 .cabecera-pagina { padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2rem, 5vw, 3.5rem); display: grid; gap: 1.1rem; }
 .cabecera-pagina p { font-size: 1.2rem; line-height: 1.5; color: var(--suave); max-width: 38em; }
 
+/* Subrayado de puntos: se tiende de izquierda a derecha al pasar el puntero. */
+nav a, .mas, .pie li a { position: relative; }
+:is(nav a, .mas, .pie li a)::after {
+  content: ''; position: absolute; inset: auto 0 .35rem; height: 4px; pointer-events: none;
+  background: radial-gradient(circle at 2px 2px, var(--acento) 1.3px, transparent 1.8px) 0 0 / 7px 4px repeat-x;
+  clip-path: inset(0 100% 0 0); transition: clip-path .45s cubic-bezier(.5, 0, .2, 1);
+}
+:is(nav a, .mas, .pie li a):focus-visible::after, nav a[aria-current]::after { clip-path: inset(0); }
+@media (hover: hover) { :is(nav a, .mas, .pie li a):hover::after { clip-path: inset(0); } }
+
+/* Punto donde se coloca el asistente. No ocupa sitio. */
+.ancla { display: inline-block; width: 0; height: 0; vertical-align: middle; }
+
+/* Iconos: al pasar el puntero se vuelven a dibujar; las flechas salen por un lado y entran por el otro. */
+.icono { display: inline-flex; flex: none; width: 1.2em; height: 1.2em; overflow: hidden; }
+.icono svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icono path { stroke-dasharray: 1; }
+.mas { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--suave); text-decoration-color: transparent; }
+.mas:hover { color: var(--texto); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):is(:hover, :focus-visible) .icono path { animation: trazo .65s cubic-bezier(.5, 0, .2, 1); }
+  :is(a, button):is(:hover, :focus-visible) .icono:is([data-icono='salir'], [data-icono='derecha'], [data-icono='izquierda']) { --x: 110%; --y: 0%; }
+  :is(a, button):is(:hover, :focus-visible) .icono[data-icono='izquierda'] { --x: -110%; }
+  :is(a, button):is(:hover, :focus-visible) .icono[data-icono='salir'] { --y: -110%; }
+  :is(a, button):is(:hover, :focus-visible) .icono:is([data-icono='salir'], [data-icono='derecha'], [data-icono='izquierda']) svg { animation: cruce .5s cubic-bezier(.6, 0, .2, 1); }
+  :is(a, button):is(:hover, :focus-visible) .icono:is([data-icono='salir'], [data-icono='derecha'], [data-icono='izquierda']) path { animation: none; }
+}
+@keyframes trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cruce {
+  45% { transform: translate(var(--x), var(--y)); }
+  46% { transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)); }
+}
+
 /* Texto largo escrito en Markdown */
 .prosa > * + * { margin-top: 1.15em; }
-.prosa h2 { margin-top: 2em; font-size: 1.55rem; }
+.prosa h2 { margin-top: 2em; font-size: 1.7rem; }
 .prosa h3 { margin-top: 1.7em; }
 .prosa ul, .prosa ol { padding-left: 1.2em; }
 .prosa li + li { margin-top: .45em; }
 .prosa li::marker { color: var(--acento); }
 .prosa a { text-decoration-color: var(--acento); }
-.prosa strong { font-weight: 640; }
+.prosa a[href^='http']::after {
+  content: ''; display: inline-block; width: .85em; height: .85em; margin-left: .15em; vertical-align: -.05em; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7l-10 10M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .3s cubic-bezier(.3, 1.9, .5, 1);
+}
+.prosa a[href^='http']:hover::after { transform: translate(2px, -2px); }
+.prosa strong { font-weight: 620; }
 .prosa blockquote { padding-left: 1.2rem; border-left: 2px solid var(--acento); color: var(--suave); }
 .prosa code { font-size: .88em; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .prosa :not(pre) > code { background: var(--superficie); border: 1px solid var(--linea); border-radius: 5px; padding: .1em .35em; overflow-wrap: anywhere; }
 .prosa pre { padding: 1.1rem 1.25rem; border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; line-height: 1.55; background: var(--superficie) !important; }
-.prosa img { border-radius: 10px; border: 1px solid var(--linea); }
+.prosa img { border-radius: 14px; border: 1px solid var(--linea); }
+
+/* Carga: el contenido aparece detrás de un frente diagonal y el esqueleto desaparece delante. */
+.anima [data-carga]:not(.lista) { mask-image: linear-gradient(135deg, #000 calc(var(--frente, 0px) - 110px), transparent var(--frente, 0px)); }
+.esqueleto {
+  position: absolute; z-index: 2; pointer-events: none;
+  background: linear-gradient(135deg, transparent calc(var(--frente, 0px) - 90px), #6f664c var(--frente, 0px), #1d1a13 calc(var(--frente, 0px) + 260px));
+}
+@media print { .anima [data-carga] { mask-image: none !important; } }
+
+@media (max-width: 460px) {
+  .prosa pre { font-size: .82rem; padding: 1rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

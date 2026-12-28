@@ -1,0 +1,28 @@
+---
+// Iconos de Tabler (MIT). Cada trazo mide 1, así que al pasar el puntero se pueden volver a dibujar.
+import inicio from '@tabler/icons/outline/home.svg?raw';
+import proyectos from '@tabler/icons/outline/folders.svg?raw';
+import blog from '@tabler/icons/outline/news.svg?raw';
+import sobre from '@tabler/icons/outline/user.svg?raw';
+import salir from '@tabler/icons/outline/arrow-up-right.svg?raw';
+import derecha from '@tabler/icons/outline/arrow-right.svg?raw';
+import izquierda from '@tabler/icons/outline/arrow-left.svg?raw';
+import volumen from '@tabler/icons/outline/volume.svg?raw';
+import silencio from '@tabler/icons/outline/volume-off.svg?raw';
+import idioma from '@tabler/icons/outline/language.svg?raw';
+import rss from '@tabler/icons/outline/rss.svg?raw';
+import github from '@tabler/icons/outline/brand-github.svg?raw';
+import linkedin from '@tabler/icons/outline/brand-linkedin.svg?raw';
+import correo from '@tabler/icons/outline/mail.svg?raw';
+import codigo from '@tabler/icons/outline/code.svg?raw';
+import cerrar from '@tabler/icons/outline/x.svg?raw';
+
+const iconos = { inicio, proyectos, blog, sobre, salir, derecha, izquierda, volumen, silencio, idioma, rss, github, linkedin, correo, codigo, cerrar };
+interface Props { nombre: keyof typeof iconos }
+const { nombre } = Astro.props;
+const dibujo = iconos[nombre]
+  .replace(/^[\s\S]*?<svg[\s\S]*?>/, '').replace('</svg>', '')
+  .replace(/<path stroke="none"[^>]*\/>/, '')
+  .replaceAll('<path ', '<path pathLength="1" ').trim();
+---
+<span class="icono" data-icono={nombre} aria-hidden="true"><svg viewBox="0 0 24 24" set:html={dibujo} /></span>

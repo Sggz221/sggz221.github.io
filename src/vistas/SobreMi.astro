@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Trayectoria from '../components/Trayectoria.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO } from '../config';
+import { sobre } from '../datos/sobre-mi';
+import { ruta, t, type Idioma } from '../i18n';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const x = t(idioma), s = sobre[idioma];
+---
+<Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'sobre')} titulo={x.menu.sobre} descripcion={s.descripcion}>
+  <div class="ancho">
+    <header class="cabecera-pagina" data-carga>
+      <h1>{x.menu.sobre}<span class="ancla" data-guia="quien"></span></h1>
+      <p>{s.entradilla}</p>
+    </header>
+    <div class="columnas">
+      <div class="prosa" data-carga>{s.parrafos.map((p) => <p>{p}</p>)}</div>
+      <section class="larga">
+        <h2><span data-carga>{s.trayectoria.titulo}</span><span class="ancla" data-guia="trayectoria"></span></h2>
+        <Trayectoria etapas={s.trayectoria.etapas} />
+      </section>
+      <section data-carga>
+        <h2>{s.herramientas.titulo}</h2>
+        <dl class="grupos">{s.herramientas.grupos.map(([grupo, cosas]) => <div><dt>{grupo}</dt><dd>{cosas}</dd></div>)}</dl>
+      </section>
+      <section data-carga id="contacto">
+        <h2>{s.contacto.titulo}<span class="ancla" data-guia="contacto"></span></h2>
+        <p>{SITIO.correo ? s.contacto.conCorreo : s.contacto.sinCorreo}</p>
+        <div class="botones">
+          {SITIO.correo && <a class="boton principal" href={`mailto:${SITIO.correo}`}><Icono nombre="correo" />{s.contacto.correo}</a>}
+          <a class:list={['boton', { principal: !SITIO.correo }]} href={SITIO.linkedin} rel="me noopener"><Icono nombre="linkedin" />{s.contacto.linkedin}</a>
+          <a class="boton" href={SITIO.github} rel="me noopener"><Icono nombre="github" />GitHub</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>
+<style>
+  .columnas { display: grid; gap: clamp(3rem, 7vw, 4.5rem); }
+  .columnas > :not(.larga) { max-width: 780px; }
+  section { display: grid; gap: 1.4rem; }
+  :is(h1, h2) .ancla { margin-left: 4rem; }
+  dl { display: grid; gap: 1.5rem; }
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 3rem; }
+  dt { color: var(--suave); }
+  dd { margin: 0; }
+  @media (max-width: 620px) { .grupos { grid-template-columns: minmax(0, 1fr); } }
+</style>

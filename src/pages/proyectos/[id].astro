@@ -1,51 +1,8 @@
 ---
-import { Image } from 'astro:assets';
-import { render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import { proyectos } from '../../contenido';
+import Vista from '../../vistas/Proyecto.astro';
+import { proyectos, slug } from '../../contenido';
 
-export async function getStaticPaths() {
-  return (await proyectos()).map((p) => ({ params: { id: p.id }, props: { p } }));
-}
-const { p } = Astro.props;
-const d = p.data;
-const { Content } = await render(p);
+export const getStaticPaths = async () =>
+  (await proyectos('es')).map((p) => ({ params: { id: slug(p) }, props: { p } }));
 ---
-<Base titulo={d.titulo} descripcion={d.resumen}>
-  <article>
-    <header class="ancho cabecera-pagina">
-      <h1>{d.titulo}</h1>
-      <p>{d.resumen}</p>
-      {(d.web || d.codigo.length > 0) && (
-        <div class="botones">
-          {d.web && <a class="boton principal" href={d.web} rel="noopener">Visitar la web</a>}
-          {d.codigo.map((c) => <a class="boton" href={c.url} rel="noopener">{c.nombre}</a>)}
-        </div>
-      )}
-    </header>
-    {d.imagen && (
-      <div class="ancho">
-        <div class="captura" style={`view-transition-name: p-${p.id}`}>
-          <Image src={d.imagen} alt={d.imagenAlt} widths={[640, 960, 1374]} sizes="(max-width: 960px) 100vw, 900px" loading="eager" />
-        </div>
-      </div>
-    )}
-    <div class="ancho contenido">
-      <dl>
-        <div><dt>Cuándo</dt><dd>{d.periodo}</dd></div>
-        <div><dt>Mi papel</dt><dd>{d.papel}</dd></div>
-        <div><dt>Tecnologías</dt><dd>{d.stack.join(', ')}</dd></div>
-      </dl>
-      <div class="prosa"><Content /></div>
-    </div>
-  </article>
-</Base>
-<style>
-  .captura { max-width: 900px; overflow: hidden; border: 1px solid var(--linea); border-radius: 14px; }
-  .captura :global(img) { width: 100%; }
-  .contenido { display: grid; grid-template-columns: 15rem minmax(0, 660px); gap: 2.5rem 4rem; margin-top: clamp(2.5rem, 6vw, 4rem); }
-  dl { display: grid; gap: 1.4rem; align-content: start; }
-  dt { color: var(--suave); font-size: .95rem; }
-  dd { margin: 0; line-height: 1.5; }
-  @media (max-width: 860px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
-</style>
+<Vista idioma="es" p={Astro.props.p} />

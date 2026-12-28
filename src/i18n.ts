@@ -1,0 +1,112 @@
+export type Idioma = 'es' | 'en';
+export const IDIOMAS: Idioma[] = ['es', 'en'];
+
+const RUTAS = {
+  inicio: { es: '/', en: '/en/' },
+  proyectos: { es: '/proyectos/', en: '/en/projects/' },
+  blog: { es: '/blog/', en: '/en/blog/' },
+  sobre: { es: '/sobre-mi/', en: '/en/about/' },
+} as const;
+export type Pagina = keyof typeof RUTAS;
+export const ruta = (idioma: Idioma, pagina: Pagina, id = '') => RUTAS[pagina][idioma] + (id && `${id}/`);
+export const rss = { es: '/rss.xml', en: '/en/rss.xml' };
+
+export const TEXTOS = {
+  es: {
+    descripcion: 'Desarrollador backend. APIs y sistemas en tiempo real con .NET y Spring Boot, apps para Mac y juegos web.',
+    oficio: 'desarrollador backend',
+    saltar: 'Saltar al contenido',
+    menu: { proyectos: 'Proyectos', blog: 'Blog', sobre: 'Sobre mí' },
+    principal: 'Principal',
+    sonidoSi: 'Activar sonido',
+    sonidoNo: 'Silenciar',
+    otroIdioma: 'English',
+    borrador: 'borrador',
+    correo: 'Correo',
+    inicio: {
+      titular: 'Samuel Gómez, desarrollador backend',
+      entradilla: 'Diseño APIs y sistemas en tiempo real. En mi tiempo libre hago apps para Mac y juegos web.',
+      ver: 'Ver proyectos',
+      todos: 'Todos los proyectos',
+      todas: 'Todas las entradas',
+    },
+    carrusel: { nombre: 'Proyectos destacados', anterior: 'Proyecto anterior', siguiente: 'Proyecto siguiente', abrir: 'Abrir proyecto' },
+    proyectos: {
+      descripcion: 'Proyectos de Samuel Gómez: qué son, qué decisiones tomé y dónde verlos.',
+      entradilla: 'Qué es cada uno, qué problema tuve que resolver y por qué lo resolví así.',
+      visitar: 'Visitar la web', siguiente: 'Siguiente proyecto', cuando: 'Cuándo', papel: 'Mi papel', stack: 'Tecnologías',
+    },
+    blog: {
+      descripcion: 'Notas de Samuel Gómez sobre lo que construye y lo que aprende.',
+      entradilla: 'Notas sobre lo que construyo, lo que se rompe y lo que aprendo al arreglarlo.',
+      volver: 'Volver al blog', rss: 'Blog de Samuel Gómez',
+    },
+    error: { titulo: 'Esta página no existe', texto: 'Puede que la dirección esté mal escrita o que haya movido el contenido.', inicio: 'Ir al inicio' },
+    terminal: {
+      nombre: 'Terminal de inicio', titulo: 'portfolio, zsh', entrada: 'Escribe un comando o pulsa Enter',
+      datos: { oficio: 'Oficio', backend: 'Backend', proyectos: 'Proyectos', entradas: 'Entradas', proceso: 'Proceso' },
+      oficio: 'desarrollador backend',
+      empezar: 'Empezar', confirmar: 'Confirmar', tecla: 'Enter', saltar: 'Ir directamente a la web',
+      idioma: 'Idioma', sonido: 'Sonido', si: 'con voz', no: 'en silencio',
+      cargas: ['Leyendo los proyectos', 'Colocando los puntos', 'Horneando el donut'],
+      ayuda: 'Puedes usar: npm run portfolio, whoami, ls proyectos, clear y exit.', desconocido: 'zsh: comando no encontrado:', ronca: 'donut.c   3,14 % CPU   girando',
+    },
+    presentacion: {
+      nombre: 'Presentación', siguiente: 'Siguiente', saltar: 'Saltar', toque: 'Dar un toque al asistente',
+      proyectos: 'Sus proyectos', sobre: 'Quién es Samuel', blog: 'Su blog', inicio: 'Echar un vistazo',
+    },
+    asistente: {
+      nombre: 'Asistente de la página', abrir: 'Preguntar al asistente', cerrar: 'Cerrar', pregunta: '¿Qué quieres saber?',
+      quien: '¿Quién es Samuel?', como: '¿Cómo está hecha esta web?', proyectos: 'Enséñame sus proyectos', contacto: '¿Cómo hablo con él?', dormir: 'Descansa un rato', repetir: 'Repite la presentación',
+    },
+  },
+  en: {
+    descripcion: 'Backend developer. Real-time APIs and systems with .NET and Spring Boot, Mac apps and web games.',
+    oficio: 'backend developer',
+    saltar: 'Skip to content',
+    menu: { proyectos: 'Projects', blog: 'Blog', sobre: 'About me' },
+    principal: 'Main',
+    sonidoSi: 'Turn sound on',
+    sonidoNo: 'Mute',
+    otroIdioma: 'Español',
+    borrador: 'draft',
+    correo: 'Email',
+    inicio: {
+      titular: 'Samuel Gómez, backend developer',
+      entradilla: 'I design APIs and real-time systems. In my spare time I make Mac apps and web games.',
+      ver: 'See projects',
+      todos: 'All projects',
+      todas: 'All posts',
+    },
+    carrusel: { nombre: 'Featured projects', anterior: 'Previous project', siguiente: 'Next project', abrir: 'Open project' },
+    proyectos: {
+      descripcion: 'Projects by Samuel Gómez: what they are, the decisions behind them and where to see them.',
+      entradilla: 'What each one is, the problem I had to solve and why I solved it that way.',
+      visitar: 'Visit the site', siguiente: 'Next project', cuando: 'When', papel: 'My role', stack: 'Built with',
+    },
+    blog: {
+      descripcion: 'Notes by Samuel Gómez on what he builds and what he learns.',
+      entradilla: 'Notes on what I build, what breaks and what I learn from fixing it.',
+      volver: 'Back to the blog', rss: "Samuel Gómez's blog",
+    },
+    error: { titulo: 'This page does not exist', texto: 'The address may be mistyped, or I may have moved the content.', inicio: 'Go home' },
+    terminal: {
+      nombre: 'Start terminal', titulo: 'portfolio, zsh', entrada: 'Type a command or press Enter',
+      datos: { oficio: 'Role', backend: 'Backend', proyectos: 'Projects', entradas: 'Posts', proceso: 'Process' },
+      oficio: 'backend developer',
+      empezar: 'Start', confirmar: 'Confirm', tecla: 'Enter', saltar: 'Go straight to the site',
+      idioma: 'Language', sonido: 'Sound', si: 'with voice', no: 'silent',
+      cargas: ['Reading the projects', 'Placing the dots', 'Baking the donut'],
+      ayuda: 'You can use: npm run portfolio, whoami, ls projects, clear and exit.', desconocido: 'zsh: command not found:', ronca: 'donut.c   3.14 % CPU   spinning',
+    },
+    presentacion: {
+      nombre: 'Introduction', siguiente: 'Next', saltar: 'Skip', toque: 'Give the assistant a poke',
+      proyectos: 'His projects', sobre: 'Who Samuel is', blog: 'His blog', inicio: 'Just look around',
+    },
+    asistente: {
+      nombre: 'Page assistant', abrir: 'Ask the assistant', cerrar: 'Close', pregunta: 'What would you like to know?',
+      quien: 'Who is Samuel?', como: 'How was this site made?', proyectos: 'Show me his projects', contacto: 'How do I reach him?', dormir: 'Take a break', repetir: 'Play the introduction again',
+    },
+  },
+} as const;
+export const t = (idioma: Idioma) => TEXTOS[idioma];

@@ -1,0 +1,8 @@
+---
+import Vista from '../../../vistas/Proyecto.astro';
+import { proyectos, slug } from '../../../contenido';
+
+export const getStaticPaths = async () =>
+  (await proyectos('en')).map((p) => ({ params: { id: slug(p) }, props: { p } }));
+---
+<Vista idioma="en" p={Astro.props.p} />

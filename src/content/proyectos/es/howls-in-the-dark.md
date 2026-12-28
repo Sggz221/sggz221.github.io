@@ -4,7 +4,7 @@ resumen: Juego web de rol oculto para grupos de 5 a 20 personas, con el servidor
 periodo: Desde octubre de 2026
 papel: Proyecto personal
 stack: [TypeScript, React, Fastify, Socket.IO, PostgreSQL, Redis]
-imagen: ./img/howls.png
+imagen: ../img/howls.png
 imagenAlt: Portada de Howls in the Dark, con un lobo aullando a la luna y el formulario para crear una partida
 web: https://howlsinthedark-production.up.railway.app/
 codigo:

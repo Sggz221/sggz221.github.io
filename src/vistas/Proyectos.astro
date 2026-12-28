@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Muro from '../components/Muro.astro';
+import { proyectos, slug } from '../contenido';
+import { ruta, t, type Idioma } from '../i18n';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const x = t(idioma);
+const todos = await proyectos(idioma);
+const conImagen = todos.filter((p) => p.data.imagen);
+const otros = todos.filter((p) => !p.data.imagen);
+---
+<Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'proyectos')} titulo={x.menu.proyectos} descripcion={x.proyectos.descripcion}>
+  <div class="ancho">
+    <header class="cabecera-pagina" data-carga>
+      <h1>{x.menu.proyectos}<span class="ancla" data-guia="proyectos"></span></h1>
+      <p>{x.proyectos.entradilla}</p>
+    </header>
+    <Muro idioma={idioma} proyectos={conImagen} nivel="h2" />
+    {otros.length > 0 && (
+      <ul>
+        {otros.map((p) => (
+          <li data-carga>
+            <h2><a href={ruta(idioma, 'proyectos', slug(p))}>{p.data.titulo}</a>{p.data.borrador && ` (${x.borrador})`}</h2>
+            <p class="suave">{p.data.resumen}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>
+<style>
+  h1 .ancla { margin-left: 4rem; }
+  ul { list-style: none; padding: 0; margin-top: 4.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 4rem; }
+  li { position: relative; max-width: 34em; }
+  li h2 { font-size: 1.7rem; margin-bottom: .4rem; }
+  li p { line-height: 1.5; }
+  li a { text-decoration: none; }
+  li a::after { content: ''; position: absolute; inset: 0; }
+  li:hover a { color: var(--acento); }
+</style>

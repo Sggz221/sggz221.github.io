@@ -1,81 +1,129 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Asistente from '../components/Asistente.astro';
+import Icono from '../components/Icono.astro';
 import { SITIO } from '../config';
+import { rss, ruta, t, type Idioma, type Pagina } from '../i18n';
 
-interface Props { titulo?: string; descripcion?: string; imagen?: string; tipo?: 'website' | 'article' }
-const { titulo, descripcion = SITIO.descripcion, imagen = '/og.png', tipo = 'website' } = Astro.props;
-const completo = titulo ? `${titulo} | ${SITIO.nombre}` : `${SITIO.nombre}, desarrollador backend`;
-const ruta = Astro.url.pathname;
-const canonica = new URL(ruta, Astro.site);
-const menu = [
-  { href: '/proyectos/', texto: 'Proyectos' },
-  { href: '/blog/', texto: 'Blog' },
-  { href: '/sobre-mi/', texto: 'Sobre mí' },
-];
+interface Props { idioma: Idioma; otra: string; titulo?: string; descripcion?: string; tipo?: 'website' | 'article'; traducida?: boolean }
+const { idioma, otra, titulo, descripcion = t(idioma).descripcion, tipo = 'website', traducida = true } = Astro.props;
+const x = t(idioma), otro: Idioma = idioma === 'es' ? 'en' : 'es';
+const completo = titulo ? `${titulo} | ${SITIO.nombre}` : `${SITIO.nombre}, ${x.oficio}`;
+const actual = Astro.url.pathname;
+const url = (r: string) => new URL(r, Astro.site).href;
+const menu: { pagina: Pagina & ('proyectos' | 'blog' | 'sobre') }[] = [{ pagina: 'proyectos' }, { pagina: 'blog' }, { pagina: 'sobre' }];
 const persona = {
   '@context': 'https://schema.org', '@type': 'Person', name: SITIO.nombre,
-  url: Astro.site?.href, jobTitle: 'Desarrollador backend', sameAs: [SITIO.github, SITIO.linkedin],
+  url: Astro.site?.href, jobTitle: x.oficio, sameAs: [SITIO.github, SITIO.linkedin],
 };
+const esInicio = actual === ruta(idioma, 'inicio');
 ---
 <!doctype html>
-<html lang="es">
+<html lang={idioma} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{completo}</title>
     <meta name="description" content={descripcion} />
-    <meta name="theme-color" content="#1a1813" />
-    <link rel="canonical" href={canonica} />
+    <meta name="theme-color" content="#0c0b08" />
+    <link rel="canonical" href={url(actual)} />
+    {traducida && <>
+      <link rel="alternate" hreflang={idioma} href={url(actual)} />
+      <link rel="alternate" hreflang={otro} href={url(otra)} />
+      <link rel="alternate" hreflang="x-default" href={url(idioma === 'en' ? actual : otra)} />
+    </>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={`Blog de ${SITIO.nombre}`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={x.blog.rss} href={rss[idioma]} />
     <meta property="og:type" content={tipo} />
     <meta property="og:title" content={completo} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:url" content={canonica} />
-    <meta property="og:image" content={new URL(imagen, Astro.site)} />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content={url(actual)} />
+    <meta property="og:image" content={url(idioma === 'es' ? '/og.png' : '/og-en.png')} />
+    <meta property="og:locale" content={idioma === 'es' ? 'es_ES' : 'en_GB'} />
     <meta name="twitter:card" content="summary_large_image" />
-    {ruta === '/' && <script is:inline type="application/ld+json" set:html={JSON.stringify(persona)} />}
+    {esInicio && <script is:inline type="application/ld+json" set:html={JSON.stringify(persona)} />}
+    <script is:inline>
+      (() => {
+        const d = document.documentElement;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const preparar = () => d.classList.add('anima');
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') preparar();
+        document.addEventListener('astro:after-swap', preparar);
+        try {
+          if (/^\/(en\/)?$/.test(location.pathname) && !sessionStorage.getItem('entrada')) d.classList.add('portada');
+        } catch {}
+        // Si el resto del código no llega, el contenido se muestra igualmente.
+        setTimeout(() => {
+          if (!d.dataset.motor) d.classList.remove('anima');
+          if (!d.dataset.terminal) d.classList.remove('portada');
+        }, 3000);
+      })();
+    </script>
+    <ClientRouter />
   </head>
   <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-    <div class="reticula" aria-hidden="true"></div>
-    <header class="ancho">
-      <a class="marca" href="/">{SITIO.nombre}</a>
-      <nav aria-label="Principal">
-        {menu.map((m) => <a href={m.href} aria-current={ruta.startsWith(m.href) ? 'page' : undefined}>{m.texto}</a>)}
+    <a class="saltar" href="#contenido">{x.saltar}</a>
+    <div class="reticula" aria-hidden="true" transition:persist="reticula"></div>
+    <canvas class="campo" data-campo aria-hidden="true" transition:persist="campo"></canvas>
+    <header class="cabecera" data-cabecera><div class="ancho">
+      <a class="marca" href={ruta(idioma, 'inicio')}>{SITIO.nombre}</a>
+      <nav aria-label={x.principal}>
+        {menu.map(({ pagina }) => (
+          <a href={ruta(idioma, pagina)} aria-current={actual.startsWith(ruta(idioma, pagina)) ? 'page' : undefined}><Icono nombre={pagina} />{x.menu[pagina]}</a>
+        ))}
       </nav>
-    </header>
+      <div class="controles">
+        <a href={otra} lang={otro} hreflang={otro} data-idioma={otro} aria-label={x.otroIdioma} title={x.otroIdioma}><Icono nombre="idioma" />{otro.toUpperCase()}</a>
+        <button type="button" data-sonido data-si={x.sonidoSi} data-no={x.sonidoNo} aria-label={x.sonidoSi}><Icono nombre="silencio" /><Icono nombre="volumen" /></button>
+      </div>
+    </div></header>
     <main id="contenido"><slot /></main>
     <footer>
       <div class="ancho pie">
         <p>{SITIO.nombre}, {new Date().getFullYear()}</p>
+        <span class="ancla" data-guia="claude"></span>
         <ul>
-          {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}>Correo</a></li>}
-          <li><a href={SITIO.linkedin} rel="me noopener">LinkedIn</a></li>
-          <li><a href={SITIO.github} rel="me noopener">GitHub</a></li>
-          <li><a href="/rss.xml">RSS</a></li>
+          {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}><Icono nombre="correo" />{x.correo}</a></li>}
+          <li><a href={SITIO.linkedin} rel="me noopener" data-contacto><Icono nombre="linkedin" />LinkedIn</a></li>
+          <li><a href={SITIO.github} rel="me noopener"><Icono nombre="github" />GitHub</a></li>
+          <li><a href={rss[idioma]}><Icono nombre="rss" />RSS</a></li>
         </ul>
       </div>
     </footer>
-    <script>import '../scripts/puntero';</script>
+    <Asistente idioma={idioma} />
+    <slot name="encima" />
+    <script>
+      import '../scripts/campo';
+      import '../scripts/carga';
+      import '../scripts/puntero';
+      import '../scripts/cabecera';
+    </script>
   </body>
 </html>
 
 <style>
-  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.4rem; }
-  .marca { font-weight: 620; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
-  nav { display: flex; gap: clamp(1rem, 3vw, 2rem); }
-  nav a { padding-block: .6rem; color: var(--suave); text-decoration: none; white-space: nowrap; border-bottom: 1px solid transparent; }
-  nav a:hover { color: var(--texto); }
-  nav a[aria-current] { color: var(--texto); border-color: var(--acento); }
-  footer { margin-top: clamp(5rem, 12vw, 8rem); border-top: 1px solid var(--linea); background: var(--fondo); }
-  .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.6rem; color: var(--suave); font-size: .98rem; }
+  .cabecera { position: sticky; top: 0; z-index: 30; background: linear-gradient(var(--fondo) 62%, transparent); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  /* Al bajar se aparta para leer; al subir un poco, vuelve. */
+  .cabecera:global(.apartada):not(:focus-within) { transform: translateY(-101%); }
+  .cabecera > div { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .25rem clamp(1.2rem, 3vw, 2.4rem); padding-block: .7rem 1.1rem; }
+  .marca { padding-block: .7rem; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; justify-self: start; }
+  nav { display: flex; gap: clamp(1rem, 2.6vw, 1.9rem); }
+  nav a, .controles > * { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--suave); text-decoration: none; white-space: nowrap; }
+  nav a:hover, .controles > :hover { color: var(--texto); }
+  nav a[aria-current] { color: var(--texto); }
+  .controles { display: flex; gap: .4rem; padding-left: clamp(.6rem, 1.6vw, 1.2rem); border-left: 1px solid var(--linea); }
+  .controles > * { padding: 0 .55rem; border: 0; background: none; font: inherit; font-size: 1rem; cursor: pointer; }
+  [data-sonido] :global([data-icono='volumen']), [data-sonido][aria-pressed='true'] :global([data-icono='silencio']) { display: none; }
+  [data-sonido][aria-pressed='true'] :global([data-icono='volumen']) { display: inline-flex; }
+  footer { margin-top: clamp(5rem, 12vw, 8rem); border-top: 1px solid var(--linea); }
+  .pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; padding-block: 1.4rem; color: var(--suave); font-size: .98rem; }
   .pie ul { display: flex; gap: 1.4rem; padding: 0; list-style: none; }
-  .pie a { display: inline-block; padding-block: .25rem; }
+  .pie li a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none; }
   .pie a:hover { color: var(--texto); }
-  @media (max-width: 460px) {
-    header { font-size: .97rem; }
-    nav { gap: .85rem; }
+  @media (max-width: 760px) {
+    .cabecera > div { grid-template-columns: 1fr auto; padding-block: .3rem .7rem; }
+    nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: .5rem; }
+    .controles { border: 0; padding: 0; margin-right: -.55rem; }
   }
 </style>

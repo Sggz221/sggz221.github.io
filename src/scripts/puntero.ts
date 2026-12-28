@@ -1,11 +1,14 @@
 // Detalles que responden al puntero. No se activan en táctil.
-// Con «reducir movimiento» quedan los brillos, sin inclinación ni paralaje.
-const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Con «reducir movimiento» no hay inclinación ni desplazamiento.
+import { animate, scroll, springValue } from 'motion';
+import { contarProyecto } from './asistente';
+import { alEntrar, reducido } from './pagina';
 
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+const fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+if (fino) {
   const reticula = document.querySelector<HTMLElement>('.reticula');
   let pendiente = false, x = 0, y = 0;
-
   addEventListener('pointermove', (e) => {
     x = e.clientX; y = e.clientY;
     if (pendiente) return;
@@ -19,21 +22,71 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => reticula?.classList.remove('activa'));
 
-  for (const t of document.querySelectorAll<HTMLElement>('[data-tarjeta]')) {
-    // Se mide el contenedor, que no se inclina, para que el giro no tiemble.
-    t.addEventListener('pointermove', (e) => {
-      const r = t.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      t.style.setProperty('--x', `${px * 100}%`);
-      t.style.setProperty('--y', `${py * 100}%`);
-      if (reducido) return;
-      t.style.setProperty('--gy', `${(px - .5) * 2.4}deg`);
-      t.style.setProperty('--gx', `${(.5 - py) * 2.4}deg`);
-      t.style.setProperty('--mx', `${(.5 - px) * 10}px`);
-      t.style.setProperty('--my', `${(.5 - py) * 10}px`);
-    }, { passive: true });
-    t.addEventListener('pointerleave', () => {
-      for (const v of ['--gx', '--gy', '--mx', '--my']) t.style.removeProperty(v);
-    });
-  }
 }
+
+alEntrar((senal) => {
+  if (!fino) return;
+  // La luz del botón entra por donde entra el puntero y lo sigue con un muelle corto.
+  for (const b of document.querySelectorAll<HTMLElement>('.boton')) {
+    const muelle = { stiffness: 420, damping: 34, mass: .5 };
+    const bx = springValue(50, muelle), by = springValue(50, muelle);
+    bx.on('change', (v: number) => b.style.setProperty('--bx', `${v.toFixed(2)}%`));
+    by.on('change', (v: number) => b.style.setProperty('--by', `${v.toFixed(2)}%`));
+    const lugar = (e: PointerEvent) => {
+      const r = b.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100];
+    };
+    // Imán: el botón se deja llevar un poco hacia el puntero.
+    const ix = springValue(0, { stiffness: 260, damping: 16, mass: .6 }), iy = springValue(0, { stiffness: 260, damping: 16, mass: .6 });
+    if (!reducido()) {
+      ix.on('change', (v: number) => b.style.setProperty('--imx', `${v.toFixed(2)}px`));
+      iy.on('change', (v: number) => b.style.setProperty('--imy', `${v.toFixed(2)}px`));
+      b.addEventListener('pointermove', (e) => { const [x, y] = lugar(e); ix.set((x - 50) * .13); iy.set((y - 50) * .11); }, { passive: true });
+      b.addEventListener('pointerleave', () => { ix.set(0); iy.set(0); });
+    }
+    b.addEventListener('pointerenter', (e) => { const [x, y] = lugar(e); bx.jump(x); by.jump(y); });
+    b.addEventListener('pointermove', (e) => { const [x, y] = lugar(e); bx.set(x); by.set(y); }, { passive: true });
+  }
+
+  for (const t of document.querySelectorAll<HTMLElement>('[data-tarjeta]')) {
+    const lamina = t.querySelector<HTMLElement>('.lamina');
+    if (!lamina) continue;
+    const muelle = { stiffness: 170, damping: 17, mass: .7 };
+    const px = springValue(.5, muelle), py = springValue(.5, muelle);
+    if (!reducido()) {
+      px.on('change', (v: number) => lamina.style.setProperty('--px', v.toFixed(4)));
+      py.on('change', (v: number) => lamina.style.setProperty('--py', v.toFixed(4)));
+    }
+    t.addEventListener('pointermove', (e) => {
+      // Se mide la ficha, que no se inclina, para que el giro no tiemble.
+      const r = t.getBoundingClientRect(), alto = lamina.offsetHeight;
+      px.set((e.clientX - r.left) / r.width);
+      py.set(Math.min(1, (e.clientY - r.top) / alto));
+    }, { passive: true });
+    t.addEventListener('pointerleave', () => { px.set(.5); py.set(.5); });
+  }
+});
+
+// Un clic en la captura y el asistente cuenta el proyecto; otro, y se abre. El título, el teclado
+// y abrir en otra pestaña van directos a la página.
+alEntrar((senal) => {
+  const cartas = [...document.querySelectorAll<HTMLElement>('[data-tarjeta]')];
+  for (const c of cartas) {
+    c.addEventListener('click', (e) => {
+      const r = c.querySelector('.lamina')?.getBoundingClientRect();
+      if (!r || !e.detail || e.metaKey || e.ctrlKey || e.shiftKey || e.clientY > r.bottom || c.classList.contains('contado')) return;
+      if (!contarProyecto(c.dataset.slug!, c.querySelector<HTMLElement>('.ancla'))) return;
+      e.preventDefault(); e.stopPropagation();
+      cartas.forEach((o) => o.classList.toggle('contado', o === c));
+    }, { signal: senal, capture: true });
+  }
+});
+
+// Las dos columnas del muro avanzan a distinta velocidad al desplazarse.
+alEntrar((senal) => {
+  if (reducido() || !matchMedia('(min-width: 801px)').matches) return;
+  document.querySelectorAll<HTMLElement>('.muro > .pieza').forEach((p, i) => {
+    const recorrido = i % 3 === 1 ? 64 : 18;
+    senal.addEventListener('abort', scroll(animate(p, { y: [recorrido, -recorrido] }, { ease: 'linear' }), { target: p, offset: ['start end', 'end start'] }));
+  });
+});

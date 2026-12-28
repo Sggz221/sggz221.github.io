@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { gemela, proyectos, slug } from '../contenido';
+import { ruta, t, type Idioma } from '../i18n';
+
+interface Props { idioma: Idioma; p: CollectionEntry<'proyectos'> }
+const { idioma, p } = Astro.props;
+const d = p.data, x = t(idioma);
+const par = await gemela('proyectos', p);
+const todos = await proyectos(idioma);
+const sig = todos[(todos.findIndex((q) => q.id === p.id) + 1) % todos.length];
+const { Content } = await render(p);
+---
+<Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'proyectos', par)} traducida={!!par} titulo={d.titulo} descripcion={d.resumen}>
+  <article>
+    <header class="ancho cabecera-pagina" data-carga>
+      <h1>{d.titulo}<span class="ancla" data-guia={slug(p)}></span></h1>
+      <p>{d.resumen}</p>
+      {(d.web || d.codigo.length > 0) && (
+        <div class="botones">
+          {d.web && <a class="boton principal" href={d.web} rel="noopener">{x.proyectos.visitar}<Icono nombre="salir" /></a>}
+          {d.codigo.map((c) => <a class="boton" href={c.url} rel="noopener"><Icono nombre="github" />{c.nombre}</a>)}
+        </div>
+      )}
+    </header>
+    {d.imagen && (
+      <div class="ancho">
+        <div class="captura" style={`view-transition-name: p-${slug(p)}`}>
+          <Image src={d.imagen} alt={d.imagenAlt} widths={[640, 960, 1389]} sizes="(max-width: 960px) 100vw, 900px" loading="eager" />
+        </div>
+      </div>
+    )}
+    <div class="ancho contenido">
+      <dl data-carga>
+        <div><dt>{x.proyectos.cuando}</dt><dd>{d.periodo}</dd></div>
+        <div><dt>{x.proyectos.papel}</dt><dd>{d.papel}</dd></div>
+        <div><dt>{x.proyectos.stack}</dt><dd>{d.stack.join(', ')}</dd></div>
+      </dl>
+      <div class="prosa" data-carga><Content /></div>
+    </div>
+    <a class="ancho sig" href={ruta(idioma, 'proyectos', slug(sig))} data-hueco data-carga>
+      <p class="suave">{x.proyectos.siguiente}</p>
+      <h2>{sig.data.titulo}<Icono nombre="derecha" /></h2>
+    </a>
+  </article>
+</Base>
+<style>
+  h1 .ancla { margin-left: 4rem; }
+  .captura { max-width: 900px; overflow: hidden; border: 1px solid var(--linea); border-radius: 14px; }
+  .captura :global(img) { width: 100%; }
+  .contenido { display: grid; grid-template-columns: 15rem minmax(0, 660px); gap: 2.5rem 4rem; margin-top: clamp(2.5rem, 6vw, 4rem); }
+  dl { display: grid; gap: 1.4rem; align-content: start; }
+  dt { color: var(--suave); font-size: .95rem; }
+  dd { margin: 0; line-height: 1.5; }
+  .sig { display: block; margin-top: clamp(4rem, 9vw, 7rem); padding: clamp(1.6rem, 4vw, 2.6rem) 0; text-decoration: none; }
+  .sig h2 { display: flex; align-items: center; gap: .8rem; font-size: clamp(2.2rem, 1.6rem + 3vw, 3.8rem); transition: color .25s; }
+  .sig:hover h2 { color: var(--acento); }
+  @media (max-width: 860px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
+</style>

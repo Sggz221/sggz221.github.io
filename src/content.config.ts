@@ -3,17 +3,19 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: glob({ pattern: '{es,en}/*.md', base: './src/content/blog' }),
   schema: z.object({
     titulo: z.string(),
     resumen: z.string(),
     fecha: z.coerce.date(),
     borrador: z.boolean().default(false),
+    // Nombre del archivo equivalente en el otro idioma, si no se llama igual.
+    traduccion: z.string().optional(),
   }),
 });
 
 const proyectos = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/proyectos' }),
+  loader: glob({ pattern: '{es,en}/*.md', base: './src/content/proyectos' }),
   schema: ({ image }) =>
     z.object({
       titulo: z.string(),
@@ -28,6 +30,7 @@ const proyectos = defineCollection({
       destacado: z.boolean().default(false),
       orden: z.number().default(99),
       borrador: z.boolean().default(false),
+      traduccion: z.string().optional(),
     }),
 });
 

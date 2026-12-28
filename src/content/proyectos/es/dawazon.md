@@ -6,6 +6,7 @@ papel: Trabajo en equipo de cuatro personas
 stack: [.NET, Blazor, PostgreSQL, Redis, GraphQL, Stripe, Docker]
 codigo:
   - { nombre: Ver el código, url: 'https://github.com/G-Corp-YA/dawazon-2.0' }
+destacado: true
 orden: 4
 ---
 

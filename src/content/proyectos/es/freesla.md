@@ -4,7 +4,7 @@ resumen: Convierte el notch del MacBook en una isla dinámica con música, archi
 periodo: Desde noviembre de 2026
 papel: Proyecto personal
 stack: [Swift, SwiftUI, AppKit, Swift Testing]
-imagen: ./img/freesla.png
+imagen: ../img/freesla.png
 imagenAlt: Escritorio de Mac con la isla de Freesla abierta sobre el notch, mostrando los controles de música
 web: https://freeslaweb.xyz/
 codigo:

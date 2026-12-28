@@ -1,18 +1,23 @@
 {
   "name": "portfolio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "astro dev",
+    "portfolio": "astro dev",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/hanken-grotesk": "^6.0.1",
-    "astro": "^7.5.3"
+    "@fontsource-variable/source-serif-4": "^6.0.2",
+    "@tabler/icons": "^3.63.0",
+    "astro": "^7.5.3",
+    "motion": "^15.0.3"
   }
 }

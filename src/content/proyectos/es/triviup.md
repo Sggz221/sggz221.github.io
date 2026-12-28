@@ -4,7 +4,7 @@ resumen: Concursos de trivia en tiempo real, con salas, turnos y un anfitrión q
 periodo: Desde febrero de 2026
 papel: Proyecto final del grado, junto a Carlos Cortés
 stack: [.NET, SignalR, Angular, PostgreSQL, Redis, Docker]
-imagen: ./img/triviup.png
+imagen: ../img/triviup.png
 imagenAlt: Página de inicio de TriviUp con los botones para unirse a una sala y ver cuestionarios
 web: https://triviup.up.railway.app/
 codigo:

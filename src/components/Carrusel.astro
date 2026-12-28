@@ -1,0 +1,72 @@
+---
+// Carrusel de proyectos con lente. Sin JavaScript, sin WebGL o con movimiento reducido
+// es una tira que se desplaza de lado; con WebGL, carrusel.ts dibuja las portadas.
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icono from './Icono.astro';
+import Tarjeta from './Tarjeta.astro';
+import { slug } from '../contenido';
+import { ruta, t, type Idioma } from '../i18n';
+
+interface Props { idioma: Idioma; proyectos: CollectionEntry<'proyectos'>[] }
+const { idioma, proyectos } = Astro.props;
+const x = t(idioma).carrusel;
+const portadas = await Promise.all(proyectos.map(async (p) => p.data.imagen
+  ? (await getImage({ src: p.data.imagen, width: 1280, format: 'webp' })).src : ''));
+---
+<div class="carrusel" data-carrusel role="group" aria-label={x.nombre}>
+  <ul class="pista">{proyectos.map((p) => <li><Tarjeta idioma={idioma} proyecto={p} /></li>)}</ul>
+  <div class="lente">
+    <div class="escena" data-escena><canvas aria-hidden="true"></canvas></div>
+    <div class="abrir"><button type="button" class="boton principal" data-abrir tabindex="-1">{x.abrir}<Icono nombre="derecha" /></button></div>
+    <div class="fichas" aria-live="polite">
+      {proyectos.map((p, i) => (
+        <div class:list={['ficha', { activa: i === 0 }]} data-ficha={slug(p)} data-portada={portadas[i]} data-titulo={p.data.titulo}>
+          <span class="ancla" data-lado="izq"></span>
+          <h3><a href={ruta(idioma, 'proyectos', slug(p))}>{p.data.titulo}<Icono nombre="derecha" /></a></h3>
+          <p class="suave">{p.data.resumen}</p>
+        </div>
+      ))}
+    </div>
+    <div class="mandos">
+      <button type="button" class="boton" data-paso="-1" aria-label={x.anterior} title={x.anterior}><Icono nombre="izquierda" /></button>
+      <span class="posicion" aria-hidden="true">{proyectos.map((_, i) => <i class:list={{ activa: i === 0 }}></i>)}</span>
+      <button type="button" class="boton" data-paso="1" aria-label={x.siguiente} title={x.siguiente}><Icono nombre="derecha" /></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pista { list-style: none; display: flex; gap: 1.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 1rem max(1.25rem, (100vw - 1120px) / 2) 1.5rem; scroll-padding-inline: max(1.25rem, (100vw - 1120px) / 2); scrollbar-width: thin; }
+  .pista li { flex: none; width: min(80vw, 34rem); scroll-snap-align: start; }
+  .lente { display: none; }
+  .carrusel:global(.con-lente) .pista { display: none; }
+  .carrusel:global(.con-lente) .lente { display: block; }
+  .escena { position: relative; height: clamp(300px, 44vw, 560px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .escena:global(.arrastrando) { cursor: grabbing; }
+  .escena:global(.sobre) { cursor: pointer; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lente { position: relative; }
+  /* Tras el primer clic aparece aquí la invitación a abrirlo. */
+  .abrir { position: absolute; z-index: 2; inset: calc(clamp(300px, 44vw, 560px) / 2 + min(21vw, 200px) * .55) 0 auto; display: grid; justify-items: center; pointer-events: none; }
+  .abrir .boton { visibility: hidden; opacity: 0; transform: translateY(14px); font: inherit; font-weight: 500; cursor: pointer; box-shadow: 0 14px 34px -10px #000; transition: opacity .3s, transform .5s cubic-bezier(.3, 1.9, .5, 1), visibility .3s, --luz .55s, --base .4s, scale .5s cubic-bezier(.3, 1.9, .5, 1); }
+  .carrusel:global(.contado) .abrir .boton { visibility: visible; opacity: 1; transform: none; pointer-events: auto; }
+  .ficha .ancla { position: absolute; left: -3.6rem; top: 1.4rem; }
+  .fichas { display: grid; justify-items: center; text-align: center; padding-inline: 1.25rem; }
+  .ficha { position: relative; grid-area: 1 / 1; max-width: 34rem; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  .ficha:global(.activa) { opacity: 1; visibility: visible; transition-delay: .12s; }
+  h3 { font-size: 1.9rem; }
+  h3 a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; text-decoration: none; }
+  h3 a:hover { color: var(--acento); }
+  .ficha p { margin-top: .2rem; line-height: 1.5; }
+  .mandos { display: flex; justify-content: center; align-items: center; gap: 1.4rem; margin: 1.6rem 0 1rem; }
+  .mandos .boton { width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
+  .posicion { display: flex; }
+  .posicion i { width: 22px; height: 22px; display: grid; place-items: center; }
+  .posicion i::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--suave); opacity: .5; transition: scale .5s cubic-bezier(.3, 1.9, .5, 1), background-color .3s, opacity .3s; }
+  .posicion i:global(.activa)::before { scale: 2.6; background: var(--acento); opacity: 1; }
+</style>
+
+<script>
+  import '../scripts/carrusel';
+</script>

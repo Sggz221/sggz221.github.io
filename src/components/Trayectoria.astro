@@ -1,0 +1,128 @@
+---
+// Trayectoria guiada por el desplazamiento. Una matriz de puntos fija va escribiendo la fecha
+// de cada etapa mientras bajas. Sin JavaScript o con movimiento reducido queda una lista normal.
+interface Props { etapas: { cuando: string; corto: [string, string]; que: string }[] }
+const { etapas } = Astro.props;
+---
+<div class="trayecto" data-trayecto={JSON.stringify(etapas.map((e) => e.corto))}>
+  <div class="visor" aria-hidden="true"><canvas></canvas></div>
+  <ol>
+    {etapas.map((e) => (
+      <li>
+        <h3>{e.cuando}</h3>
+        <p>{e.que}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .visor { display: none; }
+  ol { list-style: none; padding: 0; display: grid; gap: 2.2rem; max-width: 40rem; }
+  h3 { font-size: 1.125rem; letter-spacing: 0; font-weight: 400; color: var(--suave); }
+  p { margin-top: .35rem; font-size: clamp(1.4rem, 1.25rem + .7vw, 1.8rem); line-height: 1.32; letter-spacing: -.01em; }
+
+  .trayecto.vivo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); }
+  .vivo .visor { display: block; position: sticky; top: calc(50dvh - 170px); height: 340px; }
+  .vivo canvas { width: 100%; height: 100%; }
+  .vivo ol { position: relative; gap: 0; padding-left: 2.4rem; }
+  /* Guía de puntos que se enciende hasta donde has llegado */
+  .vivo ol::before, .vivo ol::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+    background: radial-gradient(circle at 3px 7px, var(--punto) 1.5px, transparent 2px) 0 0 / 6px 14px;
+  }
+  .vivo ol::after {
+    background-image: radial-gradient(circle at 3px 7px, var(--acento) 2px, transparent 2.6px);
+    clip-path: inset(0 0 calc(100% - var(--avance, 0) * 100%) 0);
+  }
+  .vivo li { min-height: 62dvh; display: flex; flex-direction: column; justify-content: center; opacity: .42; transform: translate(14px, 14px); transition: opacity .5s, transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .vivo li.actual { opacity: 1; transform: none; }
+
+  @media (max-width: 800px) {
+    .trayecto.vivo { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .vivo .visor { top: 0; height: 190px; z-index: 1; background: linear-gradient(var(--fondo) 88%, transparent); }
+    .vivo li { min-height: 46dvh; }
+  }
+</style>
+
+<script>
+  import { scroll } from 'motion';
+  import { alEntrar } from '../scripts/pagina';
+
+  alEntrar((senal) => {
+
+  const zona = document.querySelector<HTMLElement>('[data-trayecto]');
+  const lienzo = zona?.querySelector('canvas');
+  const ctx = lienzo?.getContext('2d');
+
+  if (zona && lienzo && ctx && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    zona.classList.add('vivo');
+    const textos: [string, string][] = JSON.parse(zona.dataset.trayecto!);
+    const lista = zona.querySelector('ol')!, etapas = [...zona.querySelectorAll('li')];
+    let cols = 0, filas = 0, paso = 8, w = 0, h = 0, tramas: Float32Array[] = [], avance = 0;
+    const tope = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+    const muestrear = ([arriba, abajo]: [string, string]) => {
+      const k = 10, g = document.createElement('canvas');
+      g.width = cols * k; g.height = filas * k;
+      const c = g.getContext('2d')!;
+      c.fillStyle = '#000'; c.fillRect(0, 0, g.width, g.height);
+      c.fillStyle = '#fff';
+      let cuerpo = g.height * .56;
+      const fuente = (n: number) => `600 ${n}px "Source Serif 4 Variable", Georgia`;
+      c.font = fuente(cuerpo);
+      const mayor = Math.max(c.measureText(arriba).width, c.measureText(abajo).width);
+      cuerpo *= Math.min(1, (g.width - 2 * k) / mayor);
+      c.font = fuente(cuerpo);
+      c.fillText(arriba, k, g.height / 2 - cuerpo * .1);
+      c.fillText(abajo, k, g.height / 2 + cuerpo * .76);
+      const m = document.createElement('canvas');
+      m.width = cols; m.height = filas;
+      const d = m.getContext('2d')!;
+      d.imageSmoothingQuality = 'high';
+      d.drawImage(g, 0, 0, cols, filas);
+      const px = d.getImageData(0, 0, cols, filas).data;
+      return Float32Array.from({ length: cols * filas }, (_, i) => px[i * 4] / 255);
+    };
+
+    const pintar = () => {
+      if (!tramas.length) return;
+      ctx.clearRect(0, 0, w, h);
+      const n = textos.length, f = tope(avance * n - .5, 0, n - 1);
+      const i = Math.min(n - 2, Math.floor(f)), t = tope((f - i - .22) / .56);
+      const a = tramas[i], b = tramas[i + 1];
+      for (let y = 0; y < filas; y++) for (let x = 0; x < cols; x++) {
+        const q = y * cols + x;
+        // El cambio entra en diagonal, como el resto de la luz.
+        const e = tope(t * 1.9 - (x / cols + y / filas) * .45);
+        const v = a[q] + (b[q] - a[q]) * e * e * (3 - 2 * e);
+        const borde = Math.sin(e * Math.PI);
+        ctx.globalAlpha = tope(.3 + v * .7 + borde * .25);
+        ctx.fillStyle = v > .12 ? '#fbe9b4' : borde > .2 ? '#d2c9b2' : '#4a4537';
+        ctx.beginPath();
+        ctx.arc((x + .5) * paso, (y + .5) * paso, paso * (.1 + v ** .85 * .36 + borde * .07), 0, 6.2832);
+        ctx.fill();
+      }
+      etapas.forEach((l, k) => l.classList.toggle('actual', k === Math.round(f)));
+      lista.style.setProperty('--avance', avance.toFixed(4));
+    };
+
+    const montar = async () => {
+      await document.fonts.load('600 40px "Source Serif 4 Variable"', 'Junio 2026 Sixmonth');
+      w = lienzo.clientWidth; h = lienzo.clientHeight;
+      paso = innerWidth < 800 ? 5 : 8;
+      cols = Math.floor(w / paso); filas = Math.floor(h / paso);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      lienzo.width = w * dpr; lienzo.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tramas = textos.map(muestrear);
+      pintar();
+    };
+    let ancho = 0;
+    const medida = new ResizeObserver(() => { if (lienzo.clientWidth !== ancho) { ancho = lienzo.clientWidth; montar(); } });
+    medida.observe(lienzo);
+    const parar = scroll((p: number) => { avance = p; pintar(); }, { target: lista, offset: ['start center', 'end center'] });
+    senal.addEventListener('abort', () => { medida.disconnect(); parar(); });
+  }
+  });
+</script>

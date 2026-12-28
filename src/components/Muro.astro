@@ -1,0 +1,21 @@
+---
+// Muro de proyectos en dos columnas desiguales: cada tercera pieza baja y ocupa dos filas.
+import type { CollectionEntry } from 'astro:content';
+import Tarjeta from './Tarjeta.astro';
+import type { Idioma } from '../i18n';
+interface Props { idioma: Idioma; proyectos: CollectionEntry<'proyectos'>[]; nivel?: 'h2' | 'h3' }
+const { idioma, proyectos, nivel } = Astro.props;
+---
+<div class="muro">
+  {proyectos.map((p, i) => <div class="pieza"><Tarjeta idioma={idioma} proyecto={p} nivel={nivel} pronto={i === 0} /></div>)}
+  <slot />
+</div>
+<style>
+  .muro { position: relative; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 4.5rem clamp(2rem, 5vw, 4.5rem); }
+  .pieza { position: relative; grid-column: 1; }
+  .pieza:nth-child(3n + 2) { grid-column: 2; grid-row: span 2; margin-top: 9rem; --proporcion: 1; --zoom: 1.1; }
+  @media (max-width: 800px) {
+    .muro { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+    .pieza, .pieza:nth-child(3n + 2) { grid-column: 1; grid-row: auto; margin-top: 0; --proporcion: 5 / 3; --zoom: 1; }
+  }
+</style>
