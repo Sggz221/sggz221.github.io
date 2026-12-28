@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { fecha } from '../config';
+interface Props { entradas: CollectionEntry<'blog'>[]; nivel?: 'h2' | 'h3' }
+const { entradas, nivel: Titulo = 'h3' } = Astro.props;
+---
+<ul>
+  {entradas.map((e) => (
+    <li>
+      <time datetime={e.data.fecha.toISOString().slice(0, 10)}>{fecha(e.data.fecha)}</time>
+      <div>
+        <Titulo class="titulo"><a href={`/blog/${e.id}/`}>{e.data.titulo}</a>{e.data.borrador && ' (borrador)'}</Titulo>
+        <p class="suave">{e.data.resumen}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; padding: 0; border-top: 1px solid var(--linea); }
+  li { position: relative; display: grid; grid-template-columns: 13rem 1fr; gap: .4rem 1.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--linea); transition: border-color .25s; }
+  li:hover { border-color: var(--acento); }
+  time { color: var(--suave); }
+  .titulo { font-size: 1.3rem; margin-bottom: .4rem; }
+  a { text-decoration: none; transition: color .2s; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  li:hover a { color: var(--acento); }
+  p { max-width: 42em; }
+  @media (max-width: 700px) { li { grid-template-columns: 1fr; } }
+</style>

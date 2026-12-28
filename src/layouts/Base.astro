@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import { SITIO } from '../config';
+
+interface Props { titulo?: string; descripcion?: string; imagen?: string; tipo?: 'website' | 'article' }
+const { titulo, descripcion = SITIO.descripcion, imagen = '/og.png', tipo = 'website' } = Astro.props;
+const completo = titulo ? `${titulo} | ${SITIO.nombre}` : `${SITIO.nombre}, desarrollador backend`;
+const ruta = Astro.url.pathname;
+const canonica = new URL(ruta, Astro.site);
+const menu = [
+  { href: '/proyectos/', texto: 'Proyectos' },
+  { href: '/blog/', texto: 'Blog' },
+  { href: '/sobre-mi/', texto: 'Sobre mí' },
+];
+const persona = {
+  '@context': 'https://schema.org', '@type': 'Person', name: SITIO.nombre,
+  url: Astro.site?.href, jobTitle: 'Desarrollador backend', sameAs: [SITIO.github, SITIO.linkedin],
+};
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{completo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#1a1813" />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`Blog de ${SITIO.nombre}`} href="/rss.xml" />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:title" content={completo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={new URL(imagen, Astro.site)} />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ruta === '/' && <script is:inline type="application/ld+json" set:html={JSON.stringify(persona)} />}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="reticula" aria-hidden="true"></div>
+    <header class="ancho">
+      <a class="marca" href="/">{SITIO.nombre}</a>
+      <nav aria-label="Principal">
+        {menu.map((m) => <a href={m.href} aria-current={ruta.startsWith(m.href) ? 'page' : undefined}>{m.texto}</a>)}
+      </nav>
+    </header>
+    <main id="contenido"><slot /></main>
+    <footer>
+      <div class="ancho pie">
+        <p>{SITIO.nombre}, {new Date().getFullYear()}</p>
+        <ul>
+          {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}>Correo</a></li>}
+          <li><a href={SITIO.linkedin} rel="me noopener">LinkedIn</a></li>
+          <li><a href={SITIO.github} rel="me noopener">GitHub</a></li>
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script>import '../scripts/puntero';</script>
+  </body>
+</html>
+
+<style>
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.4rem; }
+  .marca { font-weight: 620; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+  nav { display: flex; gap: clamp(1rem, 3vw, 2rem); }
+  nav a { padding-block: .6rem; color: var(--suave); text-decoration: none; white-space: nowrap; border-bottom: 1px solid transparent; }
+  nav a:hover { color: var(--texto); }
+  nav a[aria-current] { color: var(--texto); border-color: var(--acento); }
+  footer { margin-top: clamp(5rem, 12vw, 8rem); border-top: 1px solid var(--linea); background: var(--fondo); }
+  .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.6rem; color: var(--suave); font-size: .98rem; }
+  .pie ul { display: flex; gap: 1.4rem; padding: 0; list-style: none; }
+  .pie a { display: inline-block; padding-block: .25rem; }
+  .pie a:hover { color: var(--texto); }
+  @media (max-width: 460px) {
+    header { font-size: .97rem; }
+    nav { gap: .85rem; }
+  }
+</style>

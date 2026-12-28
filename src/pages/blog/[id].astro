@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fecha } from '../../config';
+import { entradas } from '../../contenido';
+
+export async function getStaticPaths() {
+  return (await entradas()).map((e) => ({ params: { id: e.id }, props: { e } }));
+}
+const { e } = Astro.props;
+const { Content } = await render(e);
+---
+<Base titulo={e.data.titulo} descripcion={e.data.resumen} tipo="article">
+  <article class="lectura">
+    <header class="cabecera-pagina">
+      <h1>{e.data.titulo}</h1>
+      <p>{e.data.resumen}</p>
+      <time class="suave" datetime={e.data.fecha.toISOString().slice(0, 10)}>{fecha(e.data.fecha)}</time>
+    </header>
+    <div class="prosa"><Content /></div>
+    <p class="volver"><a href="/blog/">Volver al blog</a></p>
+  </article>
+</Base>
+<style>
+  h1 { font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.1rem); }
+  .volver { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--linea); }
+</style>

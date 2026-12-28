@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { proyecto: CollectionEntry<'proyectos'>; ancha?: boolean; nivel?: 'h2' | 'h3' }
+const { proyecto, ancha = false, nivel: Titulo = 'h3' } = Astro.props;
+const { titulo, resumen, stack, imagen, imagenAlt, borrador } = proyecto.data;
+---
+<article class:list={['tarjeta', { ancha }]} data-tarjeta>
+  <div class="cuerpo">
+    {imagen && (
+      <div class="marco" style={`view-transition-name: p-${proyecto.id}`}>
+        <Image src={imagen} alt={imagenAlt} widths={[480, 720, 960]} sizes={ancha ? '(max-width: 800px) 100vw, 660px' : '(max-width: 800px) 100vw, 550px'} loading={ancha ? 'eager' : 'lazy'} />
+      </div>
+    )}
+    <div class="texto">
+      <Titulo><a href={`/proyectos/${proyecto.id}/`}>{titulo}</a>{borrador && <span class="suave"> (borrador)</span>}</Titulo>
+      <p>{resumen}</p>
+      <p class="stack">{stack.slice(0, 4).join(', ')}</p>
+    </div>
+  </div>
+</article>
+
+<style>
+  .tarjeta { perspective: 1100px; height: 100%; }
+  .cuerpo {
+    position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column;
+    border: 1px solid var(--linea); border-radius: 14px; background: var(--superficie);
+    transform: rotateX(var(--gx, 0deg)) rotateY(var(--gy, 0deg));
+    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+  }
+  /* Brillo interior y borde iluminado que siguen al puntero */
+  .cuerpo::before, .cuerpo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .35s; pointer-events: none; z-index: 1; }
+  .cuerpo::before { background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(227 198 127 / .13), transparent 70%); }
+  .cuerpo::after {
+    padding: 1.5px;
+    background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), var(--acento), transparent 70%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .tarjeta:focus-within .cuerpo { border-color: var(--acento); }
+  .marco { overflow: hidden; aspect-ratio: 5 / 3; border-bottom: 1px solid var(--linea); }
+  .marco :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .texto { flex: 1; display: flex; flex-direction: column; gap: .6rem; padding: 1.4rem 1.5rem 1.5rem; }
+  .texto a { text-decoration: none; }
+  .texto a::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+  .texto a:focus-visible { outline: none; }
+  .stack { margin-top: auto; padding-top: .5rem; color: var(--suave); font-size: .95rem; }
+  @media (min-width: 801px) {
+    .ancha .cuerpo { display: grid; grid-template-columns: 1.45fr 1fr; }
+    .ancha .marco { border-bottom: 0; border-right: 1px solid var(--linea);  }
+    .ancha .texto { padding: 2rem; }
+    .ancha :is(h2, h3) { font-size: 1.9rem; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .marco :global(img) {
+      filter: sepia(.32) saturate(.62) brightness(.9);
+      transform: scale(1.04) translate(var(--mx, 0), var(--my, 0));
+      transition: filter .5s, transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+    .tarjeta:is(:hover, :focus-within) :global(img) { filter: none; }
+    .tarjeta:hover .cuerpo::before, .tarjeta:hover .cuerpo::after { opacity: 1; }
+  }
+</style>

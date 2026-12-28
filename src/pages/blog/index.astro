@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListaEntradas from '../../components/ListaEntradas.astro';
+import { entradas } from '../../contenido';
+---
+<Base titulo="Blog" descripcion="Notas de Samuel Gómez sobre lo que construye y lo que aprende.">
+  <div class="ancho">
+    <header class="cabecera-pagina">
+      <h1>Blog</h1>
+      <p>Notas sobre lo que construyo, lo que se rompe y lo que aprendo al arreglarlo.</p>
+    </header>
+    <ListaEntradas entradas={await entradas()} nivel="h2" />
+  </div>
+</Base>

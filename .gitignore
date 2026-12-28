@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+Claude outputs/
+
+# Borradores: se ven con `npm run dev`, pero nunca se suben
+src/content/**/_*.md

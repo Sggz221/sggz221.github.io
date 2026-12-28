@@ -1,0 +1,96 @@
+@import '@fontsource-variable/hanken-grotesk';
+
+:root {
+  color-scheme: dark;
+  --fondo: #1a1813;
+  --superficie: #211e18;
+  --linea: #393429;
+  --punto: #4a4435;
+  --texto: #efe3c4;
+  --suave: #b3a789;
+  --acento: #e3c67f;
+  --fuente: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --paso: 22px;
+}
+
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--linea) var(--fondo); }
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 400 1.0625rem/1.65 var(--fuente);
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--punto); transition: text-decoration-color .2s, color .2s; }
+a:hover { text-decoration-color: var(--acento); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 4px; }
+::selection { background: var(--acento); color: var(--fondo); }
+h1, h2, h3 { font-weight: 560; line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; }
+h1 { font-size: clamp(2.35rem, 1.5rem + 3.4vw, 4rem); line-height: 1.04; letter-spacing: -.034em; }
+h2 { font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem); }
+h3 { font-size: 1.3rem; }
+p { text-wrap: pretty; }
+
+/* Retícula de puntos: una capa fija y otra que se ilumina bajo el puntero. */
+.reticula, .reticula::after {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, var(--punto) 1px, transparent 1.4px);
+  background-size: var(--paso) var(--paso);
+}
+.reticula { opacity: .42; }
+.reticula::after {
+  content: '';
+  background-image: radial-gradient(circle, var(--acento) 1.1px, transparent 1.6px);
+  opacity: 0;
+  transition: opacity .5s;
+  mask-image: radial-gradient(190px circle at var(--rx, 50%) var(--ry, 50%), #000, transparent);
+}
+.reticula.activa::after { opacity: 1; }
+
+.ancho { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+.lectura { width: min(680px, 100% - 2.5rem); margin-inline: auto; }
+.suave { color: var(--suave); }
+.saltar { position: absolute; left: 1rem; top: -4rem; background: var(--acento); color: var(--fondo); padding: .5rem 1rem; border-radius: 6px; z-index: 9; }
+.saltar:focus { top: 1rem; }
+
+.boton {
+  display: inline-flex; align-items: center; min-height: 46px; padding: .5rem 1.25rem;
+  border-radius: 8px; border: 1px solid var(--punto);
+  font-weight: 540; text-decoration: none; background: var(--fondo);
+  transition: border-color .2s, background-color .2s, color .2s;
+}
+.boton:hover { border-color: var(--acento); }
+.boton.principal { background: var(--acento); border-color: var(--acento); color: #1a1813; }
+.boton.principal:hover { background: #f0d797; border-color: #f0d797; }
+.botones { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.cabecera-pagina { padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2rem, 5vw, 3.5rem); display: grid; gap: 1.1rem; }
+.cabecera-pagina p { font-size: 1.2rem; line-height: 1.5; color: var(--suave); max-width: 38em; }
+
+/* Texto largo escrito en Markdown */
+.prosa > * + * { margin-top: 1.15em; }
+.prosa h2 { margin-top: 2em; font-size: 1.55rem; }
+.prosa h3 { margin-top: 1.7em; }
+.prosa ul, .prosa ol { padding-left: 1.2em; }
+.prosa li + li { margin-top: .45em; }
+.prosa li::marker { color: var(--acento); }
+.prosa a { text-decoration-color: var(--acento); }
+.prosa strong { font-weight: 640; }
+.prosa blockquote { padding-left: 1.2rem; border-left: 2px solid var(--acento); color: var(--suave); }
+.prosa code { font-size: .88em; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.prosa :not(pre) > code { background: var(--superficie); border: 1px solid var(--linea); border-radius: 5px; padding: .1em .35em; overflow-wrap: anywhere; }
+.prosa pre { padding: 1.1rem 1.25rem; border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; line-height: 1.55; background: var(--superficie) !important; }
+.prosa img { border-radius: 10px; border: 1px solid var(--linea); }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

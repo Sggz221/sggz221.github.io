@@ -1,0 +1,136 @@
+---
+// Retrato en puntos. Si existe src/assets/perfil.(jpg|png|webp) dibuja la foto como una
+// trama y la descubre bajo el puntero. Si no, dibuja las iniciales.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { SITIO } from '../config';
+
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../assets/perfil.{jpg,jpeg,png,webp}', { eager: true });
+const original = Object.values(fotos)[0]?.default;
+const foto = original && (await getImage({ src: original, width: 840, height: 1000, fit: 'cover', format: 'webp' }));
+---
+<div class="retrato" data-retrato data-foto={foto?.src}>
+  <canvas aria-hidden="true"></canvas>
+  {foto && <img src={foto.src} width="420" height="500" alt={`Retrato de ${SITIO.nombre}`} />}
+</div>
+
+<style>
+  .retrato { position: relative; width: 100%; max-width: 420px; aspect-ratio: 21 / 25; background: var(--fondo); }
+  canvas, img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  img {
+    object-fit: cover; border-radius: 6px; opacity: 0; transition: opacity .35s;
+    mask-image: radial-gradient(130px circle at var(--lx, 50%) var(--ly, 50%), #000 55%, transparent);
+  }
+  .retrato.lente img { opacity: 1; }
+  .retrato.entera img { opacity: 1; mask-image: none; }
+</style>
+
+<script>
+  const caja = document.querySelector<HTMLElement>('[data-retrato]');
+  const lienzo = caja?.querySelector('canvas');
+  const ctx = lienzo?.getContext('2d');
+
+  if (caja && lienzo && ctx) {
+    const PASO = 10;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type Punto = { x: number; y: number; r: number; dx: number; dy: number; b: number };
+    let puntos: Punto[] = [];
+    let w = 0, h = 0, raton: { x: number; y: number } | null = null, activo = false;
+    let inicio = reducido ? -1e4 : performance.now();
+
+    // Devuelve la luminosidad (0 a 1) de cada celda.
+    const muestrear = async (cols: number, filas: number) => {
+      const m = document.createElement('canvas');
+      m.width = cols; m.height = filas;
+      const c = m.getContext('2d', { willReadFrequently: true })!;
+      c.fillStyle = '#000'; c.fillRect(0, 0, cols, filas);
+      if (caja.dataset.foto) {
+        const img = new Image();
+        img.src = caja.dataset.foto;
+        await img.decode();
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(img, 0, 0, cols, filas);
+      } else {
+        await document.fonts.load('700 40px "Hanken Grotesk Variable"', 'SG');
+        // Se dibuja en grande y se reduce: así los bordes dan puntos intermedios.
+        const g = document.createElement('canvas'), k = 12;
+        g.width = cols * k; g.height = filas * k;
+        const t = g.getContext('2d')!;
+        t.fillStyle = '#fff';
+        t.textAlign = 'center'; t.textBaseline = 'alphabetic';
+        t.font = `700 ${filas * k * .54}px "Hanken Grotesk Variable", Arial`;
+        t.fillText('S', g.width * .5, g.height * .455);
+        t.fillText('G', g.width * .5, g.height * .925);
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(g, 0, 0, cols, filas);
+      }
+      const d = c.getImageData(0, 0, cols, filas).data;
+      return (i: number) => (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255;
+    };
+
+    const pintar = (ahora: number) => {
+      ctx.clearRect(0, 0, w, h);
+      let moviendo = false;
+      const t = (ahora - inicio) / 900;
+      for (const p of puntos) {
+        let tx = 0, ty = 0, tb = 0;
+        if (raton) {
+          const ax = p.x - raton.x, ay = p.y - raton.y, d = Math.hypot(ax, ay);
+          if (d < 95 && d > .01) {
+            const f = (1 - d / 95) ** 2;
+            tb = f;
+            if (!reducido) { tx = (ax / d) * f * 9; ty = (ay / d) * f * 9; }
+          }
+        }
+        p.dx += (tx - p.dx) * .16; p.dy += (ty - p.dy) * .16; p.b += (tb - p.b) * .16;
+        if (Math.abs(tx - p.dx) + Math.abs(ty - p.dy) > .05 || Math.abs(tb - p.b) > .01) moviendo = true;
+        // Entrada única: la trama crece de izquierda a derecha.
+        const e = Math.min(1, Math.max(0, t * 1.7 - (p.x / w) * .7));
+        const s = 1 - (1 - e) ** 3;
+        const r = 1 + (p.r - 1) * s + p.b * .7;
+        ctx.globalAlpha = Math.min(1, (p.r < 1.3 ? .28 : .92) + p.b * .5);
+        ctx.fillStyle = p.r < 1.3 && p.b < .05 ? '#7a705a' : p.b > .12 ? '#f0d797' : '#dcc48c';
+        ctx.beginPath(); ctx.arc(p.x + p.dx, p.y + p.dy, r, 0, 6.2832); ctx.fill();
+      }
+      activo = moviendo || t < 1;
+      if (activo) requestAnimationFrame(pintar);
+    };
+    const despertar = () => { if (!activo) { activo = true; requestAnimationFrame(pintar); } };
+
+    const montar = async () => {
+      w = caja.clientWidth; h = caja.clientHeight;
+      const cols = Math.floor(w / PASO), filas = Math.floor(h / PASO);
+      if (!cols || !filas) return;
+      const luz = await muestrear(cols, filas);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      lienzo.width = w * dpr; lienzo.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const mx = (w - (cols - 1) * PASO) / 2, my = (h - (filas - 1) * PASO) / 2;
+      puntos = Array.from({ length: cols * filas }, (_, i) => ({
+        x: mx + (i % cols) * PASO, y: my + Math.floor(i / cols) * PASO,
+        r: 1 + luz(i) ** .85 * 3.5, dx: 0, dy: 0, b: 0,
+      }));
+      despertar();
+    };
+
+    let ancho = 0;
+    new ResizeObserver(() => {
+      if (caja.clientWidth === ancho) return;
+      if (ancho) inicio = -1e4;
+      ancho = caja.clientWidth;
+      montar();
+    }).observe(caja);
+
+    caja.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = caja.getBoundingClientRect();
+      raton = { x: e.clientX - r.left, y: e.clientY - r.top };
+      caja.style.setProperty('--lx', `${raton.x}px`);
+      caja.style.setProperty('--ly', `${raton.y}px`);
+      caja.classList.add('lente');
+      despertar();
+    });
+    caja.addEventListener('pointerleave', () => { raton = null; caja.classList.remove('lente'); despertar(); });
+    if (caja.dataset.foto) caja.addEventListener('click', () => caja.classList.toggle('entera'));
+  }
+</script>
