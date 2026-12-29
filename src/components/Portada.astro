@@ -4,19 +4,23 @@
 // Se puede saltar en cualquier momento. Con movimiento reducido o sin JavaScript no aparece.
 import Icono from './Icono.astro';
 import { SITIO } from '../config';
-import { entradas, proyectos, slug } from '../contenido';
-import { t, type Idioma } from '../i18n';
+import { hayBlog, proyectos, slug } from '../contenido';
+import { IDIOMAS, t, type Idioma } from '../i18n';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const x = t(idioma), y = x.terminal, z = x.presentacion;
 const lista = await proyectos(idioma);
-const nEntradas = (await entradas(idioma)).length;
+const blog = await hayBlog(idioma);
 ---
 <div class="escenario" data-escenario data-proyectos={lista.map(slug).join('  ')} role="dialog" aria-modal="true" aria-label={y.nombre}>
   <div class="terminal" data-terminal>
     <div class="ventana" data-ventana>
-      <div class="barra" aria-hidden="true"><i></i><i></i><i></i><span data-t="titulo">{y.titulo}</span></div>
+      <div class="barra"><i></i><i></i><i></i><span data-t="titulo" aria-hidden="true">{y.titulo}</span>
+        <div class="lenguas" role="group" aria-label={y.elegir}>
+          {IDIOMAS.map((l) => <button type="button" lang={l} data-lengua={l} aria-pressed={String(l === idioma)} aria-label={l === 'es' ? 'Español' : 'English'}>{l}</button>)}
+        </div>
+      </div>
       <form class="cuerpo" data-cuerpo autocomplete="off">
         <div class="ficha">
           <div class="horno" data-horno></div>
@@ -25,12 +29,14 @@ const nEntradas = (await entradas(idioma)).length;
             <dl>
               <div><dt data-t="datos.oficio">{y.datos.oficio}</dt><dd data-t="oficio">{y.oficio}</dd></div>
               <div><dt>Backend</dt><dd>.NET, Spring Boot</dd></div>
+              <div><dt>Frontend</dt><dd>Angular, React</dd></div>
+              <div><dt>Apps</dt><dd>Swift, Kotlin</dd></div>
               <div><dt data-t="datos.proyectos">{y.datos.proyectos}</dt><dd>{lista.length}</dd></div>
-              <div><dt data-t="datos.entradas">{y.datos.entradas}</dt><dd>{nEntradas}</dd></div>
               <div><dt data-t="datos.proceso">{y.datos.proceso}</dt><dd>donut.c</dd></div>
             </dl>
           </div>
         </div>
+        <p class="consejo"><Icono nombre="volumen" /><span data-t="consejo">{y.consejo}</span></p>
         <div class="salida" data-salida aria-live="polite"></div>
         <label class="linea" data-linea>
           <span class="indicador" aria-hidden="true">portfolio %</span>
@@ -51,7 +57,7 @@ const nEntradas = (await entradas(idioma)).length;
     <div class="destinos" data-destinos hidden>
       <button type="button" class="boton" data-destino="proyectos"><Icono nombre="proyectos" /><span data-p="proyectos">{z.proyectos}</span></button>
       <button type="button" class="boton" data-destino="sobre"><Icono nombre="sobre" /><span data-p="sobre">{z.sobre}</span></button>
-      <button type="button" class="boton" data-destino="blog"><Icono nombre="blog" /><span data-p="blog">{z.blog}</span></button>
+      {blog && <button type="button" class="boton" data-destino="blog"><Icono nombre="blog" /><span data-p="blog">{z.blog}</span></button>}
       <button type="button" class="boton" data-destino="inicio"><Icono nombre="inicio" /><span data-p="inicio">{z.inicio}</span></button>
     </div>
     <div class="avance">
@@ -87,6 +93,12 @@ const nEntradas = (await entradas(idioma)).length;
   .barra i:first-child { background: var(--acento); }
   .barra span { position: absolute; inset-inline: 0; text-align: center; font-size: .95rem; color: var(--suave); }
 
+  .lenguas { margin-left: auto; display: flex; gap: .2rem; z-index: 1; margin-block: -.5rem; }
+  .lenguas button { min-width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--suave); font: inherit; font-size: 1rem; text-transform: uppercase; cursor: pointer; }
+  .lenguas button:hover { color: var(--texto); }
+  .lenguas button[aria-pressed='true'] { color: var(--acento); text-decoration: underline; text-underline-offset: .35em; }
+  .consejo { display: flex; align-items: center; gap: .6rem; color: var(--texto); }
+  .cuerpo:has(.salida:not(:empty)) .consejo { display: none; }
   .cuerpo { position: relative; display: flex; flex-direction: column; gap: 1.1rem; min-height: 0; padding: clamp(1.1rem, 2.6vw, 2.2rem); overflow: hidden; }
   .ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1.1rem, 4vw, 3.2rem); }
   .horno { width: clamp(76px, 23vw, max(270px, 15vw)); aspect-ratio: 1; }
@@ -152,7 +164,7 @@ const nEntradas = (await entradas(idioma)).length;
 
   @media (max-width: 620px) {
     .ventana { height: min(600px, 100%); }
-    .barra span { text-align: right; padding-right: 1.1rem; }
+    .barra span { display: none; }
     .ficha { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .7rem; }
     .horno { width: min(46vw, 23vh); }
     .datos { width: 100%; }

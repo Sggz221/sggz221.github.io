@@ -1,5 +1,5 @@
 // Lo que dice el asistente y en qué segundo de /voz/{idioma}.mp3 está cada frase.
-// Las que llevan `pista` están en otro archivo: /voz/intro-{idioma}.mp3 o /voz/extra-{idioma}.mp3.
+// Las que llevan `pista` están en otro archivo: /voz/intro-{idioma}.mp3, /voz/extra-{idioma}.mp3 o /voz/ideas-{idioma}.mp3.
 // En español, «Samuel» se graba escrito «Samuél» para que el acento caiga al final.
 // Si cambias un texto, hay que volver a grabar esa pista: mientras tanto se verá solo el subtítulo.
 import type { Idioma } from '../i18n';
@@ -25,7 +25,7 @@ export const GUION = {
     trayectoria: { texto: 'Aquí está su trayectoria. Baja despacio: las fechas se escriben solas.', tramo: [44.93, 49.9] },
     claude: { texto: 'Samuel ha creado esta web con la ayuda de Claude Code. A mí también.', tramo: [51.33, 55.95] },
     contacto: { texto: '¿Quieres hablar con él? Lo más directo es escribirle por LinkedIn.', tramo: [57.4, 61.07] },
-    quien: { texto: 'Samuel es desarrollador backend. Trabaja con .NET y Spring Boot, y en su tiempo libre hace apps para Mac y juegos web.', tramo: [62.46, 70.15] },
+    quien: { texto: 'Samuel es desarrollador full-stack. Trabaja con .NET, Spring Boot y Angular, y en su tiempo libre hace apps para Mac y juegos web.', tramo: [0, 8.95], pista: 'ideas-' },
     perdido: { texto: 'Por aquí no hay nada. Volvamos al inicio.', tramo: [71.47, 73.98] },
     idioma: { texto: 'Perfecto, seguimos en español.', tramo: [75.33, 77.5] },
   },
@@ -48,9 +48,25 @@ export const GUION = {
     trayectoria: { texto: "Here's his path so far. Scroll slowly: the dates write themselves.", tramo: [43.12, 47.74] },
     claude: { texto: 'Samuel built this site with help from Claude Code. Me too.', tramo: [48.91, 52.86] },
     contacto: { texto: 'Want to talk to him? LinkedIn is the quickest way.', tramo: [53.95, 56.56] },
-    quien: { texto: 'Samuel is a backend developer. He works with .NET and Spring Boot, and in his spare time he makes Mac apps and web games.', tramo: [57.63, 64.67] },
+    quien: { texto: 'Samuel is a full-stack developer. He works with .NET, Spring Boot and Angular, and in his spare time he makes Mac apps and web games.', tramo: [0, 8.6], pista: 'ideas-' },
     perdido: { texto: "There's nothing here. Let's head back home.", tramo: [65.71, 68.2] },
     idioma: { texto: 'Great, English it is.', tramo: [69.28, 71.08] },
   },
 } as const satisfies Record<Idioma, Record<string, Frase>>;
+
+/** La reflexión de la portada, verso a verso. Va en la misma pista que `quien`. */
+export const REFLEXION: Record<Idioma, Frase[]> = {
+  es: [
+    { texto: 'Durante años, el software se ha hecho para millones de personas a la vez.', tramo: [9.74, 14.18] },
+    { texto: 'Con la IA, también puede hacerse para una sola.', tramo: [15.09, 18.09] },
+    { texto: 'Para tu forma de trabajar, tus manías y ese problema que nadie más tiene.', tramo: [19.02, 23.94] },
+    { texto: 'Samuel puede ayudarte a construir el tuyo.', tramo: [24.84, 27.4] },
+  ],
+  en: [
+    { texto: 'For years, software has been made for millions of people at once.', tramo: [9.48, 13.56] },
+    { texto: 'With AI, it can also be made for just one.', tramo: [14.62, 17.62] },
+    { texto: 'For the way you work, your quirks, and that problem nobody else has.', tramo: [18.6, 22.91] },
+    { texto: 'Samuel can help you build yours.', tramo: [23.68, 25.8] },
+  ],
+};
 export type Tema = keyof (typeof GUION)['es'];

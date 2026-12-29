@@ -70,6 +70,8 @@ export const sonidos = {
   suelta() { if (!listo()) return; golpe(3000, 1.4, .06, .01); tono(330, 440, .035, .05); },
   tecla() { if (!listo()) return; golpe(1500 + Math.random() * 900, 1.6, .09, .016); },
   paso() { if (!listo()) return; golpe(900, .8, .1, .022); tono(170, 120, .08, .05); },
+  // Trinquete: dos chasquidos metálicos muy juntos, como una recámara que encaja.
+  tambor() { if (!listo()) return; golpe(3400, 5, .1, .009); golpe(1500, 3, .15, .02, .018); tono(210 * vario(.05), 120, .07, .04, .018); },
   burbuja() { if (!listo()) return; tono(300, 760, .09, .11); tono(420, 980, .05, .09, .06); golpe(1200, .8, .05, .03); },
   nace() { if (!listo()) return; [0, 2, 3, 4].forEach((n, i) => tono(ESCALA[n] / 2, ESCALA[n] / 2 * 1.005, .06, .5, i * .075, 'triangle')); golpe(500, .5, .07, .28); },
   duerme() { if (!listo()) return; [3, 2, 0].forEach((n, i) => tono(ESCALA[n] / 2, ESCALA[n] / 2 * .99, .05, .3, i * .08, 'triangle')); },

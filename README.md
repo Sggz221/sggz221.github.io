@@ -31,7 +31,9 @@ El texto, en Markdown.
 
 **Su traducción:** crea otro archivo en `src/content/blog/en/`. Si le pones un nombre distinto, añade `traduccion: mi-entrada` a la cabecera para que el botón de idioma sepa a dónde ir. Si no la traduces, la entrada solo sale en español.
 
-**Un proyecto:** crea `src/content/proyectos/es/mi-proyecto.md`, copia la cabecera de `freesla.md` y repite el archivo en `en/`. La captura va en `src/content/proyectos/img/`, mejor en proporción 5:3. Con `destacado: true` sale en el carrusel de la portada, y `orden` decide la posición. Con `enCurso: true` aparece como «En desarrollo». Si no tiene captura, el carrusel dibuja su inicial con puntos.
+Mientras no haya ninguna entrada, el blog no aparece en ningún sitio. Al publicar la primera vuelven solos el índice, la sección de la portada, la opción de la presentación y el RSS.
+
+**Un proyecto:** crea `src/content/proyectos/es/mi-proyecto.md`, copia la cabecera de `freesla.md` y repite el archivo en `en/`. La captura va en `src/content/proyectos/img/`, mejor en proporción 5:3. Con `destacado: true` sale en el carrusel de la portada, y `orden` decide la posición. Con `enCurso: true` aparece como «En desarrollo». Si no tiene captura, la portada y la página de proyectos dibujan su inicial con puntos.
 
 **Clic en un proyecto:** el primero hace que el asistente lo cuente y el segundo abre su página. Si el proyecto no tiene frase en `guion.ts`, se abre directamente. El título siempre va directo.
 
@@ -45,9 +47,11 @@ El texto, en Markdown.
 
 **«Sobre mí», trayectoria y tecnologías:** `src/datos/sobre-mi.ts`, en los dos idiomas.
 
-**Menú, botones y otros textos cortos:** `src/i18n.ts`.
+**La reflexión de la portada:** `REFLEXION`, en `src/datos/guion.ts`. Cada verso lleva su momento de la voz. Sin sonido, las palabras se rellenan al desplazarse.
 
-**Lo que dice el asistente:** `src/datos/guion.ts`. Las voces están en `public/voz/`: `es.mp3` y `en.mp3` para las páginas, `intro-es.mp3` e `intro-en.mp3` para la presentación, y `extra-es.mp3` y `extra-en.mp3` para las frases añadidas después. Cada archivo lleva todas sus frases seguidas; `tramo` indica el segundo en que empieza y acaba cada una. Sin esos archivos funciona igual, solo con subtítulos.
+**Índice, botones y otros textos cortos:** `src/i18n.ts`.
+
+**Lo que dice el asistente:** `src/datos/guion.ts`. Las voces están en `public/voz/`: `es.mp3` y `en.mp3` para las páginas, `intro-es.mp3` e `intro-en.mp3` para la presentación, y `extra-es.mp3` y `extra-en.mp3` para las frases añadidas después, y `ideas-es.mp3` e `ideas-en.mp3` para la reflexión y quién es Samuel. Cada archivo lleva todas sus frases seguidas; `tramo` indica el segundo en que empieza y acaba cada una. Sin esos archivos funciona igual, solo con subtítulos.
 
 **Colores y tipografía:** las variables del principio de `src/styles/global.css`.
 

@@ -7,6 +7,7 @@
 // el proyecto y el segundo lo abre.
 import { springValue } from 'motion';
 import { alEntrar, reducido } from './pagina';
+import { dibujarInicial } from './puntos';
 import { sonidos } from './sonido';
 import { contarProyecto, escena as asistente } from './asistente';
 
@@ -100,32 +101,6 @@ void main() {
   sale = vec4(c, max(suma.a, max(c.r, max(c.g, c.b)))) * fin;
 }`;
 
-const FUENTE = '"Source Serif 4 Variable", Georgia';
-
-/** Portada de puntos para los proyectos que no tienen captura. */
-function dibujar(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, titulo: string) {
-  const paso = 13, cols = Math.floor(w / paso), filas = Math.floor(h / paso);
-  const m = document.createElement('canvas');
-  m.width = cols * 8; m.height = filas * 8;
-  const t = m.getContext('2d')!;
-  t.fillStyle = '#fff'; t.font = `600 100px ${FUENTE}`;
-  const letra = titulo[0];
-  t.font = `600 ${Math.floor(m.height * .92)}px ${FUENTE}`;
-  const b = t.measureText(letra);
-  t.fillText(letra, m.width / 2 + (b.actualBoundingBoxLeft - b.actualBoundingBoxRight) / 2, m.height / 2 + (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2);
-  const f = document.createElement('canvas');
-  f.width = cols; f.height = filas;
-  const s = f.getContext('2d', { willReadFrequently: true })!;
-  s.imageSmoothingQuality = 'high'; s.drawImage(m, 0, 0, cols, filas);
-  const d = s.getImageData(0, 0, cols, filas).data;
-  c.fillStyle = '#161410'; c.fillRect(x, y, w, h);
-  for (let i = 0; i < cols * filas; i++) {
-    const l = d[i * 4 + 3] / 255;
-    c.fillStyle = l > .1 ? '#fbe9b4' : '#4a4537';
-    c.beginPath(); c.arc(x + ((i % cols) + .5) * (w / cols), y + (Math.floor(i / cols) + .5) * (h / filas), 1.7 + l * 4, 0, 6.2832); c.fill();
-  }
-}
-
 alEntrar((senal) => {
   const raiz = document.querySelector<HTMLElement>('[data-carrusel]');
   if (!raiz || reducido()) return;
@@ -175,7 +150,7 @@ alEntrar((senal) => {
       c.save(); c.beginPath(); c.rect(x, y, CW, CH); c.clip();
       c.imageSmoothingQuality = 'high';
       c.drawImage(img, x + (CW - w) / 2, y + (CH - h) / 2, w, h); c.restore();
-    } catch { await document.fonts.load(`600 40px ${FUENTE}`, f.dataset.titulo); dibujar(c, x, y, CW, CH, f.dataset.titulo!); }
+    } catch { await dibujarInicial(c, x, y, CW, CH, f.dataset.titulo!); }
   })).then(() => { if (senal.aborted) return; subir(); cargadas = true; seguir(); });
 
   /* Medidas */

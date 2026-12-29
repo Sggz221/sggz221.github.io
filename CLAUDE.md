@@ -18,12 +18,15 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/content/proyectos/img/`: capturas, en proporción 5:3
 - `src/config.ts`: nombre, enlaces y correo
 - `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí»
-- `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`; las añadidas después, en `extra-{es,en}.mp3`
+- `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`; las añadidas después, en `extra-{es,en}.mp3`; `quien` y la reflexión (`REFLEXION`), en `ideas-{es,en}.mp3`
 - `src/styles/global.css`: variables de color, tipografía y estilos comunes
 - `src/components/Retrato.astro`: retrato en puntos. La foto es `src/assets/perfil.png` y los puntos salen de `perfil-trama.png`, la misma en gris y con el fondo a negro. Si cambias una, cambia la otra. Sin foto dibuja las iniciales
 - `src/components/Muro.astro` y `Tarjeta.astro`: muro de proyectos y cada lámina
 - `src/components/Trayectoria.astro`: trayectoria animada con el desplazamiento
 - `src/components/Portada.astro` y `src/scripts/portada.ts`: terminal y presentación, una vez por sesión
+- `src/components/Indice.astro` y `src/scripts/indice.ts`: índice a pantalla completa con el tambor
+- `src/components/Karaoke.astro` y `src/scripts/karaoke.ts`: reflexión narrada de la portada
+- `src/scripts/puntos.ts`: inicial en puntos para proyectos sin captura
 - `src/scripts/campo.ts`: el fondo de puntos con oleaje, en WebGL
 - `src/components/Asistente.astro` y `src/scripts/asistente.ts`: la pelota de puntos, sus subtítulos y su panel
 - `src/components/Carrusel.astro` y `src/scripts/carrusel.ts`: carrusel con lente, en WebGL
@@ -44,9 +47,11 @@ La web usa `ClientRouter` para que el asistente y su voz no se corten. Los módu
 - Un proyecto a medias se publica con `enCurso: true`, que muestra «En desarrollo».
 - La sección «Cómo está hecha esta web» de «Sobre mí» y el comando `stack` de la terminal dicen qué tecnologías usa la web. Si cambian, actualízalos.
 - Un borrador empieza por `_` y lleva `borrador: true`. Git lo ignora.
+- Samuel se presenta como desarrollador full-stack, no backend.
+- Las entradas del blog las escribe Samuel. No redactes ninguna: como mucho corrige las suyas sin cambiarles la voz. Sin entradas, el blog desaparece solo (`hayBlog`).
 - No menciones proyectos de empresas o clientes sin que Samuel lo pida.
 - Nada de claves, datos personales ni detalles de infraestructura.
-- No cambies las direcciones de páginas publicadas ni los nombres del menú sin preguntar.
+- No cambies las direcciones de páginas publicadas ni los nombres del índice sin preguntar.
 
 ## Diseño
 
@@ -65,13 +70,16 @@ Las eligió Samuel. No las cambies aunque una regla general diga otra cosa.
 - Fondo: un mar de puntos con oleaje, siempre en movimiento. Fuerte en la portada y tranquilo en el resto (`campo.oleaje`). Todo lo que se mueve lo toca: el puntero lo ilumina, un clic lanza una onda, botones, láminas y ventanas apartan los puntos y el asistente deja estela. Para que un elemento los aparte al pasar por encima, ponle `data-hueco`. Junto con el retrato en puntos, es el elemento distintivo.
 - Entrada en tres actos. Primero, una terminal grande que flota, con el donut ASCII clásico girando, y que funciona de verdad (`whoami`, `ls proyectos`, `help`). Ahí todavía no hay asistente: ni ojos ni nada que lo delate. Después, `npm run portfolio`, idioma, sonido y carga. Por último, el donut sale de la terminal, crece, sus letras se vuelven puntos y el agujero se cierra: esa esfera es el asistente, que se presenta en grande, se deja tocar y pregunta por dónde empezar. Nunca aparece de la nada, tampoco al saltarse la presentación.
 - Nadie queda atrapado en la entrada: saltar está siempre a la vista, Esc sale y Enter avanza.
+- La terminal deja cambiar el idioma desde el primer momento, en su barra. Por defecto, el del sistema, y si no es español, inglés. Avisa de que la web se disfruta mejor con sonido.
+- Índice en lugar de menú: botones redondos arriba (inicio, idioma, sonido, índice) y un tambor de revólver a pantalla completa. La entrada central es grande y las vecinas se alejan girando. Rueda, dedo y flechas, con un chasquido por entrada. Con movimiento reducido es una lista.
+- Reflexión de la portada: fija en el centro, con el asistente encima. Las palabras se rellenan como un karaoke con la voz o con el desplazamiento.
 - Asistente: una pelota de puntos que se estira hacia donde se mueve y enciende la retícula a su paso. Habla con el visitante y de Samuel en tercera persona, nunca como si fuera él. Dice que la web se ha hecho con ayuda de Claude Code. Cada frase, una vez por sesión, y sin tapar el texto que se está leyendo.
 - Para colocarlo junto a algo, pon `<span class="ancla" data-guia="tema"></span>` a su lado. `tema` es una clave de `guion.ts`.
 - Portada con carrusel de lente: la del centro, nítida; hacia los lados el cristal pinza la imagen, separa sus colores y la deshace en puntos. La del centro se inclina con paralaje hacia el puntero, como las láminas.
 - Clic en un proyecto, en el carrusel y en el muro: el primero hace que el asistente lo cuente y muestra «Abrir proyecto»; el segundo lo abre. El título, el teclado y abrir en otra pestaña van directos. Los proyectos no se cuentan solos al pasar de uno a otro.
 - Voz: en español «Samuel» lleva el acento al final. Para grabarlo se escribe «Samuél»; en los subtítulos, «Samuel».
 - Sonido solo con permiso (la terminal o el botón de la cabecera). Roces casi imperceptibles y clics cortos y graves, sintetizados. Nada de archivos de efectos.
-- En la página de proyectos, láminas sueltas en un muro de dos columnas desiguales (`Muro.astro`), con el texto debajo. Sin tarjeta que los envuelva.
+- En la página de proyectos, láminas sueltas en un muro de dos columnas desiguales (`Muro.astro`), con el texto debajo. Están todos: los que no tienen captura muestran su inicial en puntos. Sin tarjeta que los envuelva.
 - Al pasar el puntero, la lámina entera se inclina como una pieza, con un reflejo en bandas diagonales que se deshacen en puntos. La luz radial del puntero solo se ve en el canto, nunca sobre la captura.
 - Lenguaje de movimiento: la luz viaja siempre en diagonal, de arriba a la izquierda a abajo a la derecha, y la materia son los puntos. Toda animación nueva sale de ahí.
 - Botones: al pasar el puntero crecen un poco y una luz radial nace en el puntero y lo sigue con un muelle. Ilumina el interior y el canto, siempre recortada a la forma del botón.
@@ -82,13 +90,13 @@ Las eligió Samuel. No las cambies aunque una regla general diga otra cosa.
 
 - Portada: titular de 2 líneas como máximo en escritorio, texto de 20 palabras como máximo, un botón principal y uno secundario. Todo visible sin desplazarse.
 - La cabecera acompaña al desplazarse: se aparta al bajar y vuelve al subir.
-- Menú en una sola línea y con menos de 80 px de alto. En móvil, marca y controles arriba y menú debajo.
+- Cabecera en una sola línea y con menos de 80 px de alto, también en móvil. Por debajo de 460 px se quita el botón de inicio, porque la marca ya lleva allí.
 - No repitas la misma composición en dos secciones de una página, ni más de dos bloques seguidos de imagen y texto alternados.
 - Nada de tres tarjetas iguales en fila. Usa tarjetas solo si aportan jerarquía; si no, espacio en blanco.
 - Una cuadrícula tiene tantas celdas como contenido. Sin huecos.
 - Las listas de más de 5 elementos se agrupan. Evita una línea divisoria en cada fila.
 - Título de sección y explicación, uno debajo del otro. Sin párrafos sueltos a la derecha del título.
-- Radios: 8 px en botones, 14 px en láminas y capturas, 10 px en bloques de código. No añadas otros.
+- Radios: 8 px en botones, 24 px en los redondos de la cabecera, 14 px en láminas y capturas, 10 px en bloques de código. No añadas otros.
 - Piensa primero en móvil: define cómo queda en una columna y amplía desde ahí. CSS Grid para las columnas.
 - Zonas táctiles de 40 px de alto como mínimo.
 - `100dvh`, nunca `100vh`.

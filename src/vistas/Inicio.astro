@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Retrato from '../components/Retrato.astro';
 import Carrusel from '../components/Carrusel.astro';
+import Karaoke from '../components/Karaoke.astro';
 import ListaEntradas from '../components/ListaEntradas.astro';
 import Portada from '../components/Portada.astro';
 import Icono from '../components/Icono.astro';
@@ -18,7 +19,7 @@ const recientes = (await entradas(idioma)).slice(0, 3);
 <Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'inicio')}>
   <section class="ancho portada-hero">
     <div class="intro" data-carga>
-      <h1>{x.inicio.titular}</h1>
+      <h1>{x.inicio.titular.split('full-stack')[0]}<span class="junto">full-stack</span>{x.inicio.titular.split('full-stack')[1]}</h1>
       <p>{x.inicio.entradilla}</p>
       <div class="botones">
         <a class="boton principal" href={ruta(idioma, 'proyectos')}><Icono nombre="proyectos" />{x.inicio.ver}</a>
@@ -37,14 +38,16 @@ const recientes = (await entradas(idioma)).slice(0, 3);
     <p class="ancho"><a class="mas" href={ruta(idioma, 'proyectos')}>{x.inicio.todos}<Icono nombre="derecha" /></a></p>
   </section>
 
-  <section class="ancho blog">
+  <Karaoke idioma={idioma} />
+
+  {recientes.length > 0 && <section class="ancho blog">
     <div>
       <h2 data-carga>{x.menu.blog}</h2>
       <a class="mas" href={ruta(idioma, 'blog')}>{x.inicio.todas}<Icono nombre="derecha" /></a>
       <span class="ancla" data-guia="blog"></span>
     </div>
     <ListaEntradas idioma={idioma} entradas={recientes} />
-  </section>
+  </section>}
   <Portada idioma={idioma} slot="encima" />
 </Base>
 
@@ -54,6 +57,7 @@ const recientes = (await entradas(idioma)).slice(0, 3);
   .intro { display: grid; gap: 1.4rem; }
   .intro p { font-size: 1.35rem; line-height: 1.45; color: var(--suave); max-width: 25em; }
   .botones { margin-top: .6rem; align-items: center; }
+  .junto { white-space: nowrap; }
   .titular { display: flex; align-items: center; gap: 3.5rem; margin-bottom: 1rem; }
   .blog { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem clamp(2rem, 5vw, 4rem); margin-top: clamp(6rem, 13vw, 10rem); }
   .blog h2 { margin-bottom: .4rem; }

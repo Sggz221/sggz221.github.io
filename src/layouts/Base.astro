@@ -3,8 +3,10 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Asistente from '../components/Asistente.astro';
 import Icono from '../components/Icono.astro';
+import Indice from '../components/Indice.astro';
 import { SITIO } from '../config';
-import { rss, ruta, t, type Idioma, type Pagina } from '../i18n';
+import { rss, ruta, t, type Idioma } from '../i18n';
+import { hayBlog } from '../contenido';
 
 interface Props { idioma: Idioma; otra: string; titulo?: string; descripcion?: string; tipo?: 'website' | 'article'; traducida?: boolean }
 const { idioma, otra, titulo, descripcion = t(idioma).descripcion, tipo = 'website', traducida = true } = Astro.props;
@@ -12,7 +14,7 @@ const x = t(idioma), otro: Idioma = idioma === 'es' ? 'en' : 'es';
 const completo = titulo ? `${titulo} | ${SITIO.nombre}` : `${SITIO.nombre}, ${x.oficio}`;
 const actual = Astro.url.pathname;
 const url = (r: string) => new URL(r, Astro.site).href;
-const menu: { pagina: Pagina & ('proyectos' | 'blog' | 'sobre') }[] = [{ pagina: 'proyectos' }, { pagina: 'blog' }, { pagina: 'sobre' }];
+const blog = await hayBlog(idioma);
 const persona = {
   '@context': 'https://schema.org', '@type': 'Person', name: SITIO.nombre,
   url: Astro.site?.href, jobTitle: x.oficio, sameAs: [SITIO.github, SITIO.linkedin],
@@ -34,7 +36,7 @@ const esInicio = actual === ruta(idioma, 'inicio');
       <link rel="alternate" hreflang="x-default" href={url(idioma === 'en' ? actual : otra)} />
     </>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={x.blog.rss} href={rss[idioma]} />
+    {blog && <link rel="alternate" type="application/rss+xml" title={x.blog.rss} href={rss[idioma]} />}
     <meta property="og:type" content={tipo} />
     <meta property="og:title" content={completo} />
     <meta property="og:description" content={descripcion} />
@@ -68,14 +70,11 @@ const esInicio = actual === ruta(idioma, 'inicio');
     <canvas class="campo" data-campo aria-hidden="true" transition:persist="campo"></canvas>
     <header class="cabecera" data-cabecera><div class="ancho">
       <a class="marca" href={ruta(idioma, 'inicio')}>{SITIO.nombre}</a>
-      <nav aria-label={x.principal}>
-        {menu.map(({ pagina }) => (
-          <a href={ruta(idioma, pagina)} aria-current={actual.startsWith(ruta(idioma, pagina)) ? 'page' : undefined}><Icono nombre={pagina} />{x.menu[pagina]}</a>
-        ))}
-      </nav>
       <div class="controles">
-        <a href={otra} lang={otro} hreflang={otro} data-idioma={otro} aria-label={x.otroIdioma} title={x.otroIdioma}><Icono nombre="idioma" />{otro.toUpperCase()}</a>
-        <button type="button" data-sonido data-si={x.sonidoSi} data-no={x.sonidoNo} aria-label={x.sonidoSi}><Icono nombre="silencio" /><Icono nombre="volumen" /></button>
+        <a class="redondo casa" href={ruta(idioma, 'inicio')} aria-label={x.menu.inicio} title={x.menu.inicio}><Icono nombre="inicio" /></a>
+        <a class="redondo" href={otra} lang={otro} hreflang={otro} data-idioma={otro} aria-label={x.otroIdioma} title={x.otroIdioma}>{otro.toUpperCase()}</a>
+        <button type="button" class="redondo" data-sonido data-si={x.sonidoSi} data-no={x.sonidoNo} aria-label={x.sonidoSi}><Icono nombre="silencio" /><Icono nombre="volumen" /></button>
+        <button type="button" class="redondo ancho-doble" data-abrir-indice aria-haspopup="dialog" aria-expanded="false" aria-label={x.indice.abrir} title={x.indice.abrir}><i></i><i></i></button>
       </div>
     </div></header>
     <main id="contenido"><slot /></main>
@@ -84,14 +83,17 @@ const esInicio = actual === ruta(idioma, 'inicio');
         <p>{SITIO.nombre}, {new Date().getFullYear()}</p>
         <span class="ancla" data-guia="claude"></span>
         <ul>
+          <li><a href={ruta(idioma, 'proyectos')}><Icono nombre="proyectos" />{x.menu.proyectos}</a></li>
+          <li><a href={ruta(idioma, 'sobre')}><Icono nombre="sobre" />{x.menu.sobre}</a></li>
           {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}><Icono nombre="correo" />{x.correo}</a></li>}
           <li><a href={SITIO.linkedin} rel="me noopener" data-contacto><Icono nombre="linkedin" />LinkedIn</a></li>
           <li><a href={SITIO.github} rel="me noopener"><Icono nombre="github" />GitHub</a></li>
           <li><a href={`${ruta(idioma, 'sobre')}#web`}><Icono nombre="codigo" />{x.hecha}</a></li>
-          <li><a href={rss[idioma]}><Icono nombre="rss" />RSS</a></li>
+          {blog && <li><a href={rss[idioma]}><Icono nombre="rss" />RSS</a></li>}
         </ul>
       </div>
     </footer>
+    <Indice idioma={idioma} actual={actual} />
     <Asistente idioma={idioma} />
     <slot name="encima" />
     <script>
@@ -107,14 +109,9 @@ const esInicio = actual === ruta(idioma, 'inicio');
   .cabecera { position: sticky; top: 0; z-index: 30; background: linear-gradient(var(--fondo) 62%, transparent); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
   /* Al bajar se aparta para leer; al subir un poco, vuelve. */
   .cabecera:global(.apartada):not(:focus-within) { transform: translateY(-101%); }
-  .cabecera > div { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .25rem clamp(1.2rem, 3vw, 2.4rem); padding-block: .7rem 1.1rem; }
-  .marca { padding-block: .7rem; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; justify-self: start; }
-  nav { display: flex; gap: clamp(1rem, 2.6vw, 1.9rem); }
-  nav a, .controles > * { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--suave); text-decoration: none; white-space: nowrap; }
-  nav a:hover, .controles > :hover { color: var(--texto); }
-  nav a[aria-current] { color: var(--texto); }
-  .controles { display: flex; gap: .4rem; padding-left: clamp(.6rem, 1.6vw, 1.2rem); border-left: 1px solid var(--linea); }
-  .controles > * { padding: 0 .55rem; border: 0; background: none; font: inherit; font-size: 1rem; cursor: pointer; }
+  .cabecera > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .7rem 1.1rem; }
+  .marca { padding-block: .7rem; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+  .controles { display: flex; gap: .55rem; }
   [data-sonido] :global([data-icono='volumen']), [data-sonido][aria-pressed='true'] :global([data-icono='silencio']) { display: none; }
   [data-sonido][aria-pressed='true'] :global([data-icono='volumen']) { display: inline-flex; }
   footer { margin-top: clamp(5rem, 12vw, 8rem); border-top: 1px solid var(--linea); }
@@ -122,9 +119,6 @@ const esInicio = actual === ruta(idioma, 'inicio');
   .pie ul { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 0; list-style: none; }
   .pie li a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none; }
   .pie a:hover { color: var(--texto); }
-  @media (max-width: 760px) {
-    .cabecera > div { grid-template-columns: 1fr auto; padding-block: .3rem .7rem; }
-    nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: .5rem; }
-    .controles { border: 0; padding: 0; margin-right: -.55rem; }
-  }
+  @media (max-width: 359px) { .controles { gap: .35rem; } .controles .redondo { width: 42px; } .controles .ancho-doble { width: 56px; } }
+  @media (max-width: 460px) { .casa { display: none; } .cabecera > div { padding-block: .5rem .9rem; } }
 </style>

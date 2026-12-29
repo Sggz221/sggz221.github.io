@@ -14,8 +14,8 @@ export const sobre: Record<Idioma, Sobre> = {
     descripcion: 'Quién es Samuel Gómez, qué ha hecho y con qué trabaja.',
     entradilla: 'Soy programador en España. Me interesan la arquitectura, los patrones de diseño y el código que otra persona puede mantener.',
     parrafos: [
-      'Mi terreno es el backend: diseñar una API, modelar los datos y conseguir que varias personas compartan el mismo estado sin que nada se desajuste. Es lo que hay debajo de TriviUp y de Howls in the Dark.',
-      'Fuera del trabajo uso los proyectos propios para aprender lo que todavía no sé. Con Freesla estoy aprendiendo Swift. El siguiente será un asistente para consultar documentación técnica con RAG, para practicar arquitectura con modelos de lenguaje.',
+      'Trabajo en toda la aplicación: diseño la API, modelo los datos y hago la interfaz que los usa. Me interesa sobre todo que varias personas compartan el mismo estado sin que nada se desajuste. Es lo que hay debajo de TriviUp y de Howls in the Dark.',
+      'Fuera del trabajo uso los proyectos propios para aprender lo que todavía no sé. Con Freesla estoy aprendiendo Swift, y parte de lo que aprendo me sirve también para Kotlin. El siguiente será un asistente para consultar documentación técnica con RAG, para practicar arquitectura con modelos de lenguaje.',
       'Programo a diario con agentes como Claude Code. Me ayudan a llegar más lejos, y por eso cuido lo que los rodea: reglas del proyecto escritas, tests y decisiones documentadas.',
     ],
     trayectoria: { titulo: 'Trayectoria', etapas: [
@@ -25,9 +25,9 @@ export const sobre: Record<Idioma, Sobre> = {
       { cuando: 'Noviembre de 2026', corto: ['Nov.', '2026'], que: 'Empiezo Freesla, mi primera app para Mac y mi primer proyecto en Swift.' },
     ] },
     herramientas: { titulo: 'Con qué trabajo', grupos: [
-      ['Backend', 'C#, .NET, Java, Spring Boot y Kotlin'], ['Datos', 'PostgreSQL, MongoDB, MySQL y Redis'],
-      ['APIs y tiempo real', 'REST, GraphQL, SignalR y Socket.IO'], ['Frontend', 'TypeScript, Angular, React y Astro'],
-      ['Escritorio', 'Swift y SwiftUI'], ['Despliegue', 'Docker, Nginx, GitHub Actions y Railway'],
+      ['Backend', 'C#, .NET, Java, Kotlin y Spring Boot'], ['Frontend', 'TypeScript, JavaScript, Angular, React, Blazor, Bootstrap y Astro'],
+      ['Datos', 'PostgreSQL, MySQL, MariaDB, MongoDB y Redis'], ['APIs y tiempo real', 'REST, GraphQL, WebSocket, SignalR y Socket.IO'],
+      ['Apps', 'Swift, SwiftUI, Kotlin y JavaFX'], ['Despliegue', 'Docker, Nginx, Git, GitHub Actions y Railway'],
     ] },
     web: { titulo: 'Cómo está hecha esta web', parrafos: [
       'Es un sitio estático hecho con Astro y TypeScript, con CSS propio y sin framework de interfaz. Los textos son archivos Markdown y de TypeScript, en español y en inglés.',
@@ -41,8 +41,8 @@ export const sobre: Record<Idioma, Sobre> = {
     descripcion: 'Who Samuel Gómez is, what he has done and what he works with.',
     entradilla: 'I am a programmer based in Spain. I care about architecture, design patterns and code that someone else can maintain.',
     parrafos: [
-      'My ground is the backend: designing an API, modelling the data and getting several people to share the same state without anything drifting apart. That is what sits under TriviUp and Howls in the Dark.',
-      'Outside work I use my own projects to learn what I do not know yet. With Freesla I am learning Swift. Next will be an assistant for querying technical documentation with RAG, to practise architecture with language models.',
+      'I work across the whole application: I design the API, model the data and build the interface that uses them. What interests me most is getting several people to share the same state without anything drifting apart. That is what sits under TriviUp and Howls in the Dark.',
+      'Outside work I use my own projects to learn what I do not know yet. With Freesla I am learning Swift, and part of what I learn carries over to Kotlin. Next will be an assistant for querying technical documentation with RAG, to practise architecture with language models.',
       'I code every day with agents like Claude Code. They help me go further, which is why I look after what surrounds them: written project rules, tests and documented decisions.',
     ],
     trayectoria: { titulo: 'My path', etapas: [
@@ -52,9 +52,9 @@ export const sobre: Record<Idioma, Sobre> = {
       { cuando: 'November 2026', corto: ['Nov.', '2026'], que: 'I start Freesla, my first Mac app and my first project in Swift.' },
     ] },
     herramientas: { titulo: 'What I work with', grupos: [
-      ['Backend', 'C#, .NET, Java, Spring Boot and Kotlin'], ['Data', 'PostgreSQL, MongoDB, MySQL and Redis'],
-      ['APIs and real time', 'REST, GraphQL, SignalR and Socket.IO'], ['Frontend', 'TypeScript, Angular, React and Astro'],
-      ['Desktop', 'Swift and SwiftUI'], ['Deployment', 'Docker, Nginx, GitHub Actions and Railway'],
+      ['Backend', 'C#, .NET, Java, Kotlin and Spring Boot'], ['Frontend', 'TypeScript, JavaScript, Angular, React, Blazor, Bootstrap and Astro'],
+      ['Data', 'PostgreSQL, MySQL, MariaDB, MongoDB and Redis'], ['APIs and real time', 'REST, GraphQL, WebSocket, SignalR and Socket.IO'],
+      ['Apps', 'Swift, SwiftUI, Kotlin and JavaFX'], ['Deployment', 'Docker, Nginx, Git, GitHub Actions and Railway'],
     ] },
     web: { titulo: 'How this site is made', parrafos: [
       'It is a static site built with Astro and TypeScript, with its own CSS and no UI framework. The texts are Markdown and TypeScript files, in Spanish and in English.',

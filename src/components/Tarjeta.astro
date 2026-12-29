@@ -7,17 +7,16 @@ import { ruta, t, type Idioma } from '../i18n';
 interface Props { idioma: Idioma; proyecto: CollectionEntry<'proyectos'>; nivel?: 'h2' | 'h3'; pronto?: boolean }
 const { idioma, proyecto, nivel: Titulo = 'h3', pronto = false } = Astro.props;
 const x = t(idioma);
-const { titulo, resumen, imagen, imagenAlt, borrador } = proyecto.data;
+const { titulo, resumen, imagen, imagenAlt, borrador, enCurso } = proyecto.data;
 ---
 <article data-tarjeta data-carga data-slug={slug(proyecto)}>
-  {imagen && (
     <div class="lamina" style={`view-transition-name: p-${slug(proyecto)}`}>
-      <Image src={imagen} alt={imagenAlt} widths={[480, 760, 1100, 1389]} sizes="(max-width: 800px) 100vw, 660px" loading={pronto ? 'eager' : 'lazy'} />
+      {imagen ? <Image src={imagen} alt={imagenAlt} widths={[480, 760, 1100, 1389]} sizes="(max-width: 800px) 100vw, 660px" loading={pronto ? 'eager' : 'lazy'} />
+        : <div class="inicial" data-inicial={titulo} aria-hidden="true">{titulo[0]}</div>}
       <span class="brillo" aria-hidden="true"></span>
       <span class="aviso" aria-hidden="true">{x.carrusel.abrir}<Icono nombre="derecha" /></span>
     </div>
-  )}
-  <Titulo class="titulo"><a href={ruta(idioma, 'proyectos', slug(proyecto))}>{titulo}</a><span class="ancla"></span>{borrador && <span class="suave"> ({x.borrador})</span>}</Titulo>
+  <Titulo class="titulo"><a href={ruta(idioma, 'proyectos', slug(proyecto))}>{titulo}</a>{enCurso && <span class="suave estado"> ({x.proyectos.enCurso.toLowerCase()})</span>}{borrador && <span class="suave"> ({x.borrador})</span>}<span class="ancla"></span></Titulo>
   <p class="suave">{resumen}</p>
 </article>
 
@@ -32,6 +31,10 @@ const { titulo, resumen, imagen, imagenAlt, borrador } = proyecto.data;
     transition: box-shadow .6s;
   }
   .lamina :global(img) { position: absolute; bottom: 0; width: 100%; height: calc(100% * var(--zoom, 1)); object-fit: cover; }
+  /* Sin captura, la inicial en puntos. La letra se ve mientras el lienzo no está dibujado. */
+  .inicial { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11rem; font-weight: 600; line-height: 1; color: var(--acento); }
+  .inicial :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .estado { font-size: 1.15rem; letter-spacing: 0; }
   /* Canto: siempre tenue. Al pasar el puntero se ilumina desde él, solo en el grosor del borde. */
   .lamina::before, .lamina::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 2; pointer-events: none; }
   .lamina::before { box-shadow: inset 0 0 0 1px rgb(253 246 227 / .13); }

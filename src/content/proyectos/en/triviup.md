@@ -26,4 +26,4 @@ Turns are handed out with a queue: whoever answers goes to the back. The server 
 
 Some games drifted apart: players who could not get in, and pauses that some saw and others did not. Room state lived in the memory of the process, and in production there was sometimes more than one process.
 
-The fix was to move that state to Redis and use it to spread SignalR messages between instances too. I tell the whole story on [the blog](/en/blog/games-out-of-sync/).
+The fix was to move that state to Redis and use it to spread SignalR messages between instances too.

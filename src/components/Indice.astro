@@ -1,0 +1,73 @@
+---
+// Índice a pantalla completa. Las entradas giran como el tambor de un revólver: rueda, dedo o
+// flechas. Es un <dialog>, así que el foco y Esc funcionan solos. Los enlaces son normales.
+import Icono from './Icono.astro';
+import { hayBlog, proyectos, slug } from '../contenido';
+import { ruta, t, type Idioma } from '../i18n';
+interface Props { idioma: Idioma; actual: string }
+const { idioma, actual } = Astro.props;
+const x = t(idioma), sobre = ruta(idioma, 'sobre');
+const entradas = [
+  { texto: x.menu.inicio, href: ruta(idioma, 'inicio') },
+  { texto: x.menu.proyectos, href: ruta(idioma, 'proyectos') },
+  ...(await proyectos(idioma)).map((p) => ({ texto: p.data.titulo, href: ruta(idioma, 'proyectos', slug(p)), nota: x.indice.proyecto })),
+  ...(await hayBlog(idioma) ? [{ texto: x.menu.blog, href: ruta(idioma, 'blog') }] : []),
+  { texto: x.menu.sobre, href: sobre },
+  { texto: x.hecha, href: `${sobre}#web`, nota: x.menu.sobre },
+  { texto: x.indice.contacto, href: `${sobre}#contacto`, nota: x.menu.sobre },
+] as { texto: string; href: string; nota?: string }[];
+---
+<dialog class="indice" data-indice aria-label={x.indice.nombre}>
+  <button type="button" class="redondo ancho-doble" data-cerrar-indice aria-label={x.indice.cerrar} title={x.indice.cerrar}><i></i><i></i></button>
+  <div class="tambor" data-tambor>
+    <nav aria-label={x.indice.nombre}>
+      <ul>
+        {entradas.map((e) => (
+          <li><a href={e.href} aria-current={e.href === actual ? 'page' : undefined}><span>{e.texto}</span>{e.nota && <small>{e.nota}</small>}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="recamaras" data-recamaras aria-hidden="true">{entradas.map((_, i) => <i style={`--a: ${(i / entradas.length).toFixed(4)}turn`}></i>)}</div>
+  </div>
+</dialog>
+
+<style is:global>
+  html.con-indice { overflow: hidden; }
+  body > :is(.cabecera, main, footer, .asistente) { transition: opacity .3s; }
+  html.con-indice body > :is(.cabecera, main, footer, .asistente) { opacity: 0; }
+</style>
+<style>
+  .indice { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: none; color: var(--texto); overflow: hidden; }
+  .indice::backdrop { background: rgb(12 11 8 / .25); }
+  [data-cerrar-indice] { position: absolute; z-index: 3; top: .7rem; right: max(1.25rem, (100% - 1120px) / 2); }
+  .tambor { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+  ul { position: absolute; inset: 0; margin: 0; list-style: none; padding: 0; perspective: 1100px; }
+  li { position: absolute; left: 50%; top: 50%; width: min(760px, 100% - 2.5rem); translate: -50% -50%; will-change: transform; }
+  a {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 116px; padding: 0 clamp(1.3rem, 5vw, 3.2rem);
+    border: 1px solid var(--punto); border-radius: 14px; background: rgb(12 11 8 / .9); text-decoration: none;
+    font-size: clamp(1.65rem, 1.2rem + 2.2vw, 2.9rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.1;
+    transition: border-color .25s, color .25s, background-color .25s;
+  }
+  a:focus-visible { outline: none; }
+  li:global(.central) a { border-color: var(--acento); }
+  li:global(.central) a:is(:hover, :focus-visible) { background: var(--acento); color: var(--fondo); }
+  small { font-size: 1.05rem; font-weight: 400; letter-spacing: 0; color: var(--suave); white-space: nowrap; }
+  li:global(.central) a:is(:hover, :focus-visible) small { color: inherit; }
+  /* El tambor visto de frente: una recámara por entrada, y la de arriba es la elegida. */
+  .recamaras { position: absolute; left: calc(50% + 470px); top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 1px solid var(--linea); rotate: var(--giro, 0turn); }
+  .recamaras i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; border: 1px solid var(--suave); transform: rotate(var(--a)) translateX(-40px); transition: background-color .25s, border-color .25s; }
+  .recamaras i:global(.cargada) { background: var(--acento); border-color: var(--acento); }
+  @media (max-width: 1130px) { .recamaras { left: 50%; top: auto; bottom: 1.6rem; width: 84px; height: 84px; margin: 0 0 0 -42px; } .recamaras i { width: 9px; height: 9px; margin: -4.5px; transform: rotate(calc(var(--a) + .25turn)) translateX(-30px); } }
+  @media (max-width: 620px) { a { height: 92px; } small { display: none; } }
+  @media (max-height: 520px) { a { height: 72px; } .recamaras { display: none; } }
+  /* Con movimiento reducido, una lista normal. */
+  .indice:global(.lista) .tambor { overflow-y: auto; touch-action: auto; padding: 6rem 0 3rem; }
+  .indice:global(.lista) ul { position: static; }
+  .indice:global(.lista) li { position: static; translate: none; margin: 0 auto .75rem; }
+  .indice:global(.lista) a { height: auto; min-height: 72px; }
+  .indice:global(.lista) .recamaras { display: none; }
+</style>
+<script>
+  import '../scripts/indice';
+</script>

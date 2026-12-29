@@ -14,8 +14,10 @@ const { idioma, proyectos, nivel } = Astro.props;
   .muro { position: relative; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 4.5rem clamp(2rem, 5vw, 4.5rem); }
   .pieza { position: relative; grid-column: 1; }
   .pieza:nth-child(3n + 2) { grid-column: 2; grid-row: span 2; margin-top: 9rem; --proporcion: 1; --zoom: 1.1; }
+  /* Si la última cae en la segunda columna, se queda a la altura de su pareja. */
+  .pieza:last-child:nth-child(3n + 2) { grid-row: auto; margin-top: 0; }
   @media (max-width: 800px) {
     .muro { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
-    .pieza, .pieza:nth-child(3n + 2) { grid-column: 1; grid-row: auto; margin-top: 0; --proporcion: 5 / 3; --zoom: 1; }
+    .pieza, .pieza:nth-child(3n + 2), .pieza:last-child:nth-child(3n + 2) { grid-column: 1; grid-row: auto; margin-top: 0; --proporcion: 5 / 3; --zoom: 1; }
   }
 </style>

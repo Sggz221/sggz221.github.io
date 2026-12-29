@@ -27,8 +27,11 @@ alEntrar((senal) => {
   resto.forEach((e) => { e.inert = true; });
 
   /* ---------- Idioma ---------- */
+  let alTraducir: (() => void) | null = null, alRepetir: (() => void) | null = null;
   const actual = raiz.lang as Idioma;
-  let idioma: Idioma = (guardar('localStorage', 'idioma') as Idioma) || (actual === 'es' && !navigator.language.startsWith('es') ? 'en' : actual);
+  // Manda lo que ya eligió; si no, la dirección en inglés; si no, el idioma del sistema. Ante la duda, inglés.
+  const sistema = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2)).find((l) => l === 'es' || l === 'en') as Idioma | undefined;
+  let idioma: Idioma = (guardar('localStorage', 'idioma') as Idioma) || (actual === 'en' ? 'en' : sistema ?? 'en');
   const x = () => TEXTOS[idioma].terminal;
   let boton: 'empezar' | 'confirmar' = 'empezar';
   const traducir = () => {
@@ -38,9 +41,15 @@ alEntrar((senal) => {
     caja.querySelectorAll<HTMLElement>('[data-p]').forEach((e) => { e.textContent = leer(TEXTOS[idioma].presentacion, e.dataset.p!); });
     caja.querySelectorAll<HTMLElement>('[data-p-aria]').forEach((e) => e.setAttribute('aria-label', leer(TEXTOS[idioma].presentacion, e.dataset.pAria!)));
     enviar.textContent = x()[boton];
+    caja.querySelectorAll<HTMLElement>('[data-lengua]').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.lengua === idioma)));
     orden.setAttribute('aria-label', x().entrada);
   };
   traducir();
+  // Se puede cambiar en cualquier momento, desde la barra de la ventana.
+  caja.querySelectorAll<HTMLElement>('[data-lengua]').forEach((b) => en(b, 'click', () => {
+    if (idioma === b.dataset.lengua) return;
+    idioma = b.dataset.lengua as Idioma; guardar('localStorage', 'idioma', idioma); traducir(); alRepetir?.(); alTraducir?.(); sonidos.tecla();
+  }));
 
   /* ---------- La ventana flota y se inclina hacia el puntero ---------- */
   let fase: 'terminal' | 'presentacion' | 'fin' = 'terminal';
@@ -137,7 +146,7 @@ alEntrar((senal) => {
     turno++; tecleando = !!orden.value; eco.textContent = orden.value; sonidos.tecla();
     if (!tecleando) entretener();
   });
-  en(ventana, 'pointerup', () => { if (!tactil && !linea.hidden && !getSelection()?.toString()) orden.focus({ preventScroll: true }); });
+  en(ventana, 'pointerup', (e: Event) => { if (!tactil && !linea.hidden && !(e.target as Element)?.closest?.('button') && !getSelection()?.toString()) orden.focus({ preventScroll: true }); });
 
   /* ---------- Pasos ---------- */
   let alEnviar: () => void = () => {
@@ -148,21 +157,22 @@ alEntrar((senal) => {
   };
   en(form, 'submit', (e: Event) => { e.preventDefault(); alEnviar(); });
 
-  function preguntar<T extends string>(titulo: () => string, opciones: [T, string][], inicial: T, alCambiar?: (v: T) => void) {
+  function preguntar<T extends string>(titulo: () => string, opciones: [T, () => string][], inicial: T) {
     return new Promise<T>((resolver) => {
       const f = document.createElement('fieldset');
       const rotulo = Object.assign(document.createElement('legend'), { textContent: `? ${titulo()}` });
       f.append(rotulo);
       opciones.forEach(([valor, texto]) => {
         const l = document.createElement('label'), i = Object.assign(document.createElement('input'), { type: 'radio', name: 'opcion', value: valor, checked: valor === inicial });
-        l.append(i, Object.assign(document.createElement('span'), { textContent: texto }));
+        l.append(i, Object.assign(document.createElement('span'), { textContent: texto() }));
         f.append(l);
       });
       const elegido = () => f.querySelector<HTMLInputElement>('input:checked')!.value as T;
-      f.addEventListener('change', () => { sonidos.tecla(); alCambiar?.(elegido()); rotulo.textContent = `? ${titulo()}`; });
+      f.addEventListener('change', () => { sonidos.tecla(); });
+      alTraducir = () => { rotulo.textContent = `? ${titulo()}`; f.querySelectorAll('label span').forEach((e, i) => { e.textContent = opciones[i][1](); }); };
       const fin = () => {
-        const v = elegido();
-        f.replaceWith(imprimir(`*✓* ${titulo()}  ${opciones.find(([k]) => k === v)![1]}`));
+        const v = elegido(); alTraducir = null;
+        f.replaceWith(imprimir(`*✓* ${titulo()}  ${opciones.find(([k]) => k === v)![1]()}`));
         resolver(v);
       };
       // Con un toque o un clic se elige y se confirma a la vez; con teclado, flechas y Enter.
@@ -182,13 +192,13 @@ alEntrar((senal) => {
     await espera(420);
     if (saliendo) return;
     boton = 'confirmar'; enviar.textContent = x().confirmar;
-    idioma = await preguntar(() => x().idioma, [['es', 'español'], ['en', 'english']], idioma, (v) => { idioma = v; traducir(); });
+    const eco = () => `*✓* ${x().idioma}  ${idioma === 'es' ? 'español' : 'english'}`;
+    let dicho = imprimir(eco()); alRepetir = () => { const n = imprimir(eco()); dicho.replaceWith(n); dicho = n; };
+    await espera(200);
     if (saliendo) return;
-    guardar('localStorage', 'idioma', idioma); traducir();
-    await espera(160);
-    const s = await preguntar(() => x().sonido, [['si', x().si], ['no', x().no]], guardar('localStorage', 'sonido') === 'no' ? 'no' : 'si');
+    const s = await preguntar(() => x().sonido, [['si', () => x().si], ['no', () => x().no]], guardar('localStorage', 'sonido') === 'no' ? 'no' : 'si');
     if (saliendo) return;
-    ponerSonido(s === 'si'); prepararVoz(`intro-${idioma}`); prepararVoz(idioma);
+    ponerSonido(s === 'si'); prepararVoz(`intro-${idioma}`); prepararVoz(idioma); caja!.querySelectorAll<HTMLButtonElement>('[data-lengua]').forEach((b) => { b.disabled = true; });
     form.querySelector<HTMLElement>('.enviar')!.hidden = true;
     form.classList.add('cargando');
     for (const [i, texto] of x().cargas.entries()) {

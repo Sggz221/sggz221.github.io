@@ -26,4 +26,4 @@ Los turnos se reparten con una cola: quien responde vuelve al final. El servidor
 
 Algunas partidas se desajustaban: había jugadores que no podían entrar y pausas que unos veían y otros no. El estado de las salas vivía en la memoria del proceso, y en producción a veces había más de un proceso.
 
-La solución fue llevar ese estado a Redis y usarlo también para repartir los mensajes de SignalR entre instancias. Lo cuento con detalle en [el blog](/blog/partidas-desincronizadas/).
+La solución fue llevar ese estado a Redis y usarlo también para repartir los mensajes de SignalR entre instancias.

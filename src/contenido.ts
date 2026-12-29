@@ -11,6 +11,9 @@ export const slug = (e: { id: string }) => e.id.replace(/^(es|en)\//, '');
 export const entradas = async (idioma: Idioma) =>
   (await getCollection('blog', visible(idioma))).sort((a, b) => +b.data.fecha - +a.data.fecha);
 
+/** El blog solo existe si hay algo que leer: menú, inicio, RSS y página aparecen con la primera entrada. */
+export const hayBlog = async (idioma: Idioma) => (await entradas(idioma)).length > 0;
+
 export const proyectos = async (idioma: Idioma) =>
   (await getCollection('proyectos', visible(idioma))).sort((a, b) => a.data.orden - b.data.orden);
 

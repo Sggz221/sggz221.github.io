@@ -1,0 +1,9 @@
+---
+// Sin entradas no hay página de blog. En cuanto se publica una, vuelve sola.
+import Vista from '../../../vistas/Blog.astro';
+import { entradas } from '../../../contenido';
+
+export const getStaticPaths = async () =>
+  (await entradas('en')).length ? [{ params: { pagina: undefined } }] : [];
+---
+<Vista idioma="en" />

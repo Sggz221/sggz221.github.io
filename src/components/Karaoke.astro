@@ -1,0 +1,36 @@
+---
+// Reflexión de la portada. Se queda fija en el centro mientras se desplaza la página y sus
+// palabras se rellenan con la voz del asistente o, sin sonido, con el desplazamiento.
+// Sin JavaScript o con movimiento reducido es un texto normal.
+import Icono from './Icono.astro';
+import { SITIO } from '../config';
+import { REFLEXION } from '../datos/guion';
+import { sobre } from '../datos/sobre-mi';
+import type { Idioma } from '../i18n';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+---
+<section class="karaoke" data-karaoke>
+  <div class="fijo">
+    <div class="texto">
+      {REFLEXION[idioma].map(({ texto }) => (
+        <p data-verso>{texto.split(' ').map((w, i) => <>{i > 0 && ' '}<span>{w}</span></>)}</p>
+      ))}
+    </div>
+    <a class="boton principal" data-final href={SITIO.linkedin} rel="me noopener"><Icono nombre="linkedin" />{sobre[idioma].contacto.linkedin}</a>
+  </div>
+</section>
+<style>
+  .karaoke { margin-top: clamp(6rem, 13vw, 10rem); }
+  .fijo { display: grid; justify-items: center; gap: min(2.4rem, 4dvh); width: min(980px, 100% - 2.5rem); margin-inline: auto; }
+  .texto { display: grid; gap: .55em; text-align: center; font-size: min(clamp(1.55rem, 1rem + 2.5vw, 3.05rem), 5.1dvh); line-height: 1.2; letter-spacing: -.02em; font-weight: 500; }
+  .texto p { text-wrap: balance; }
+  .karaoke:global(.viva) { height: 340vh; height: 340dvh; }
+  .viva .fijo { position: sticky; top: 0; height: 100dvh; align-content: center; padding-top: 20dvh; }
+  .viva span { --p: 0%; color: transparent; background: linear-gradient(90deg, var(--texto) var(--p), rgb(253 246 227 / .2) calc(var(--p) + 1%)); background-clip: text; -webkit-background-clip: text; padding-block: .12em; }
+  .viva [data-final] { opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s, --luz .55s, --base .4s, scale .5s cubic-bezier(.3, 1.9, .5, 1); }
+  .viva:global(.dicho) [data-final] { opacity: 1; visibility: visible; }
+</style>
+<script>
+  import '../scripts/karaoke';
+</script>

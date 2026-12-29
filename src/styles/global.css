@@ -29,7 +29,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 [id] { scroll-margin-top: 5.5rem; }
-@media (max-width: 760px) { [id] { scroll-margin-top: 8.5rem; } }
 main { flex: 1; overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--punto); transition: text-decoration-color .2s, color .2s; }
@@ -92,20 +91,36 @@ p { text-wrap: pretty; }
   .boton.principal:hover { --base: #ecd08a; }
 }
 .boton:active { scale: 1.01; transition-duration: .55s, .4s, .12s; }
+/* Botones redondos de la cabecera y del índice. */
+.redondo {
+  display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; flex: none;
+  border: 1px solid var(--punto); border-radius: 24px; background: var(--fondo); color: var(--texto); font: 500 .98rem var(--fuente); text-decoration: none; cursor: pointer;
+  transition: border-color .25s, background-color .25s, color .25s, scale .5s cubic-bezier(.3, 1.9, .5, 1);
+}
+.redondo .icono { width: 1.3em; height: 1.3em; font-size: 1.05rem; }
+.ancho-doble { position: relative; width: 72px; }
+.ancho-doble i { position: absolute; width: 24px; height: 2px; border-radius: 2px; background: currentColor; translate: 0 -4px; transition: translate .4s cubic-bezier(.3, 1.9, .5, 1), rotate .4s cubic-bezier(.3, 1.9, .5, 1), width .3s; }
+.ancho-doble i + i { translate: 0 4px; }
+[data-cerrar-indice] i { translate: 0; rotate: 45deg; } [data-cerrar-indice] i + i { translate: 0; rotate: -45deg; }
+.redondo:active { scale: .94; }
+@media (hover: hover) {
+  .redondo:hover { border-color: var(--acento); scale: 1.06; }
+  [data-abrir-indice]:hover i { width: 18px; } [data-abrir-indice]:hover i + i { width: 28px; }
+}
 .botones { display: flex; flex-wrap: wrap; gap: .75rem; }
 
 .cabecera-pagina { padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2rem, 5vw, 3.5rem); display: grid; gap: 1.1rem; }
 .cabecera-pagina p { font-size: 1.2rem; line-height: 1.5; color: var(--suave); max-width: 38em; }
 
 /* Subrayado de puntos: se tiende de izquierda a derecha al pasar el puntero. */
-nav a, .mas, .pie li a { position: relative; }
-:is(nav a, .mas, .pie li a)::after {
+.mas, .pie li a { position: relative; }
+:is(.mas, .pie li a)::after {
   content: ''; position: absolute; inset: auto 0 .35rem; height: 4px; pointer-events: none;
   background: radial-gradient(circle at 2px 2px, var(--acento) 1.3px, transparent 1.8px) 0 0 / 7px 4px repeat-x;
   clip-path: inset(0 100% 0 0); transition: clip-path .45s cubic-bezier(.5, 0, .2, 1);
 }
-:is(nav a, .mas, .pie li a):focus-visible::after, nav a[aria-current]::after { clip-path: inset(0); }
-@media (hover: hover) { :is(nav a, .mas, .pie li a):hover::after { clip-path: inset(0); } }
+:is(.mas, .pie li a):focus-visible::after { clip-path: inset(0); }
+@media (hover: hover) { :is(.mas, .pie li a):hover::after { clip-path: inset(0); } }
 
 /* Punto donde se coloca el asistente. No ocupa sitio. */
 .ancla { display: inline-block; width: 0; height: 0; vertical-align: middle; }

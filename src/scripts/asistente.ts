@@ -23,6 +23,7 @@ const tactil = !matchMedia('(hover: hover) and (pointer: fine)').matches;
 let idioma = document.documentElement.lang as Idioma;
 let dormido = guardar('localStorage', 'asistente') === 'dormido';
 let modo: 'terminal' | 'grande' | 'pagina' = 'pagina';
+let recitando = false; // en la reflexión se pone encima del texto
 let horno: HTMLElement | null = null; // hueco de la terminal donde gira el donut
 let W = 0, H = 0, R = 30;
 const raton = { x: -1, y: -1 };
@@ -72,6 +73,7 @@ function destino() {
     const r = horno.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(1, Math.min(r.width, r.height) * .45) };
   }
+  if (recitando && !dormido) return { x: W / 2, y: H * .155, r: Math.min(W * .14, H * .075) };
   if (abierto) return { x: p.x + p.vx * .05, y: p.y + p.vy * .05, r: R };
   if (dormido || W < 760) return base();
   if ((hablando || candidata) && ancla?.isConnected) {
@@ -347,7 +349,7 @@ function decir(tema: Tema, sitio: HTMLElement | null = null) {
 /* Lo que hay en pantalla marca de qué se habla. Cada frase se dice una vez por visita. */
 let candidata: Tema | null = null, desde = 0;
 setInterval(() => {
-  if (caja.hidden || dormido || abierto || modo !== 'pagina' || document.hidden) return;
+  if (caja.hidden || dormido || abierto || recitando || modo !== 'pagina' || document.hidden) return;
   if (!dichas.has('hola')) { if (!hablando && performance.now() - llegada > 1500) decir('hola'); return; }
   const vista = [...document.querySelectorAll<HTMLElement>('[data-guia]')].find((e) => {
     const r = e.getBoundingClientRect();
@@ -426,6 +428,16 @@ export const escena = {
     p.vx += (p.x - x) * 3; p.vy += (p.y - y) * 3 - 120;
   },
   contar, parar,
+  recitar(v: boolean) { recitando = v; if (v) { abrir(false); if (hablando) parar(); } },
+  /** Voz sin bocadillo, para un texto que ya está en la página. Falso si no va a sonar. */
+  async narrar(pista: string, tramo: [number, number]) {
+    if (dormido || !suena()) return false;
+    parar(); hablando = 'hola'; vozReal = true;
+    const si = await reproducir(pista, tramo);
+    if (!si) { hablando = null; return false; }
+    relojes.push(window.setTimeout(() => { hablando = null; }, (tramo[1] - tramo[0]) * 1000 + 200));
+    return true;
+  },
   idioma(i: Idioma) { idioma = i; },
   /** Se encoge y pasa a acompañar. */
   acompanar(como: 'dormido' | 'despierto', tema?: Tema) {
@@ -464,7 +476,7 @@ alEntrar(() => {
   bola.setAttribute('aria-label', x.abrir);
   $('[data-cerrar]').setAttribute('aria-label', x.cerrar);
   caja.querySelectorAll<HTMLElement>('[data-texto]').forEach((n) => { n.textContent = x[n.dataset.texto as 'quien']; });
-  abrir(false); candidata = null; ancla = null; llegada = performance.now();
+  abrir(false); recitando = false; candidata = null; ancla = null; llegada = performance.now();
   if (caja.hidden) {
     // Entrada directa a una página: aparece en su esquina, sin ceremonia.
     caja.hidden = false; medir();

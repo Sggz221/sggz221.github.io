@@ -1,6 +1,7 @@
 // Detalles que responden al puntero. No se activan en táctil.
 // Con «reducir movimiento» no hay inclinación ni desplazamiento.
 import { animate, scroll, springValue } from 'motion';
+import { dibujarInicial } from './puntos';
 import { contarProyecto } from './asistente';
 import { alEntrar, reducido } from './pagina';
 
@@ -65,6 +66,19 @@ alEntrar((senal) => {
     }, { passive: true });
     t.addEventListener('pointerleave', () => { px.set(.5); py.set(.5); });
   }
+});
+
+// Iniciales en puntos de los proyectos sin captura.
+alEntrar((senal) => {
+  const medida = new ResizeObserver((todas) => todas.forEach(({ target }) => {
+    const caja = target as HTMLElement, w = caja.clientWidth, h = caja.clientHeight;
+    if (!w) return;
+    const lienzo = document.createElement('canvas'), dpr = Math.min(devicePixelRatio || 1, 2);
+    lienzo.width = w * dpr; lienzo.height = h * dpr;
+    dibujarInicial(lienzo.getContext('2d')!, 0, 0, lienzo.width, lienzo.height, caja.dataset.inicial!, Math.max(6, Math.min(9, w / 72)) * dpr).then(() => { if (!senal.aborted) caja.replaceChildren(lienzo); });
+  }));
+  document.querySelectorAll('[data-inicial]').forEach((e) => medida.observe(e));
+  return () => medida.disconnect();
 });
 
 // Un clic en la captura y el asistente cuenta el proyecto; otro, y se abre. El título, el teclado
