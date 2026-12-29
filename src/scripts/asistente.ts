@@ -5,7 +5,6 @@
 // Antes de ser el asistente es el donut ASCII que gira en la terminal. Al arrancar crece, sus
 // letras pasan a ser puntos y el agujero se cierra hasta quedar una esfera, que abre los ojos.
 // Después vive en grande durante la presentación y en pequeño junto a lo que se está viendo.
-import { navigate } from 'astro:transitions/client';
 import { GUION, type Tema } from '../datos/guion';
 import { SITIO } from '../config';
 import { TEXTOS, ruta, type Idioma } from '../i18n';
@@ -402,11 +401,6 @@ panel.addEventListener('click', (e) => {
   if (cual === 'contacto') decir('contacto', buscar('contacto'));
   if (cual === 'visita') document.dispatchEvent(new Event('visita:empezar'));
   if (cual === 'repetir') { guardar('sessionStorage', 'entrada', ''); guardar('sessionStorage', 'dichas', ''); location.assign(ruta(idioma, 'inicio')); }
-  if (cual === 'proyectos') {
-    dichas.delete('proyectos');
-    if (document.querySelector('[data-carrusel]')) document.getElementById('proyectos')!.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
-    else navigate(`${ruta(idioma, 'inicio')}#proyectos`);
-  }
 });
 
 /* ---------- Entradas ---------- */
@@ -449,7 +443,7 @@ export const escena = {
   idioma(i: Idioma) { idioma = i; },
   /** Se encoge y pasa a acompañar. */
   acompanar(como: 'dormido' | 'despierto', tema?: Tema) {
-    anotar('hola', 'claude');
+    anotar('hola');
     const enTerminal = modo === 'terminal';
     modo = 'pagina'; horno = null;
     dormido = como === 'dormido'; guardar('localStorage', 'asistente', como);

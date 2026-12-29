@@ -4,16 +4,16 @@ import Retrato from '../components/Retrato.astro';
 import Carrusel from '../components/Carrusel.astro';
 import Karaoke from '../components/Karaoke.astro';
 import ListaEntradas from '../components/ListaEntradas.astro';
+import SobreMi from '../components/SobreMi.astro';
 import Portada from '../components/Portada.astro';
 import Icono from '../components/Icono.astro';
-import { SITIO } from '../config';
 import { entradas, proyectos } from '../contenido';
 import { ruta, t, type Idioma } from '../i18n';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const x = t(idioma);
-const destacados = (await proyectos(idioma)).filter((p) => p.data.destacado);
+const todos = await proyectos(idioma);
 const recientes = (await entradas(idioma)).slice(0, 3);
 ---
 <Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'inicio')}>
@@ -23,7 +23,7 @@ const recientes = (await entradas(idioma)).slice(0, 3);
       <p>{x.inicio.entradilla}</p>
       <div class="botones">
         <a class="boton principal" href={ruta(idioma, 'proyectos')}><Icono nombre="proyectos" />{x.inicio.ver}</a>
-        <a class="boton" href={SITIO.github} rel="me noopener"><Icono nombre="github" />GitHub</a>
+        <a class="boton" href={ruta(idioma, 'sobre')}><Icono nombre="sobre" />{x.menu.sobre}</a>
       </div>
     </div>
     <Retrato />
@@ -34,11 +34,10 @@ const recientes = (await entradas(idioma)).slice(0, 3);
       <h2 data-carga>{x.menu.proyectos}</h2>
       <span class="ancla" data-guia="proyectos"></span>
     </div>
-    <Carrusel idioma={idioma} proyectos={destacados} />
-    <p class="ancho"><a class="mas" href={ruta(idioma, 'proyectos')}>{x.inicio.todos}<Icono nombre="derecha" /></a></p>
+    <Carrusel idioma={idioma} proyectos={todos} />
   </section>
 
-  <Karaoke idioma={idioma} />
+  <SobreMi idioma={idioma} />
 
   {recientes.length > 0 && <section class="ancho blog">
     <div>
@@ -48,6 +47,8 @@ const recientes = (await entradas(idioma)).slice(0, 3);
     </div>
     <ListaEntradas idioma={idioma} entradas={recientes} />
   </section>}
+
+  <Karaoke idioma={idioma} />
   <Portada idioma={idioma} slot="encima" />
 </Base>
 
@@ -58,7 +59,7 @@ const recientes = (await entradas(idioma)).slice(0, 3);
   .intro p { font-size: 1.35rem; line-height: 1.45; color: var(--suave); max-width: 25em; }
   .botones { margin-top: .6rem; align-items: center; }
   .junto { white-space: nowrap; }
-  .titular { display: flex; align-items: center; gap: 3.5rem; margin-bottom: 1rem; }
+  .titular { display: flex; align-items: center; gap: 3.5rem; margin-bottom: .4rem; }
   .blog { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem clamp(2rem, 5vw, 4rem); margin-top: clamp(6rem, 13vw, 10rem); }
   .blog h2 { margin-bottom: .4rem; }
   .blog .ancla { display: block; margin: 5rem 0 0 3rem; }

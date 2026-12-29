@@ -1,9 +1,9 @@
-// La visita guiada. Si nadie dice nada, el asistente enseña la web entera: proyectos, reflexión,
-// quién es Samuel, trayectoria, cómo está hecha y contacto. Cualquier gesto la detiene en el acto
+// La visita guiada. Si nadie dice nada, el asistente enseña la web entera: proyectos, quién es
+// Samuel, su trayectoria y la reflexión. Cualquier gesto la detiene en el acto
 // y se puede seguir desde donde se quedó. Vive fuera de las páginas, así que sobrevive al navegar.
 import { animate } from 'motion';
 import { navigate } from 'astro:transitions/client';
-import { TEXTOS, ruta, type Idioma, type Pagina } from '../i18n';
+import { TEXTOS, ruta, type Idioma } from '../i18n';
 import type { Tema } from '../datos/guion';
 import { escena } from './asistente';
 import { mando, reducido } from './pagina';
@@ -35,9 +35,9 @@ async function bajar(y: number, dura?: number) {
 const centrar = (e: HTMLElement) => bajar(alto(e) - Math.max(90, (innerHeight - e.offsetHeight) / 2));
 const decir = (tema: Tema) => hecho(escena.decir(tema, $(`[data-guia="${tema}"]`)));
 
-const PASOS: { pagina: Pagina; hacer: () => Promise<void> }[] = [
-  { pagina: 'inicio', async hacer() { await hasta(() => !escena.habla(), 9000); await ms(500); } },
-  { pagina: 'inicio', async hacer() {
+const PASOS: (() => Promise<void>)[] = [
+  async () => { await hasta(() => !escena.habla(), 9000); await ms(500); },
+  async () => {
     await centrar($('#proyectos')!);
     await hasta(() => mando.carrusel, 2500);
     const c = mando.carrusel;
@@ -46,27 +46,27 @@ const PASOS: { pagina: Pagina; hacer: () => Promise<void> }[] = [
       c.mostrar(proyecto); await ms(750);
       await hecho(c.contar(proyecto)); await ms(450);
     }
-  } },
-  { pagina: 'inicio', async hacer() {
-    const k = $('[data-karaoke]')!;
-    await bajar(alto(k) + (k.offsetHeight - innerHeight) * .05);
-    await hasta(() => k.classList.contains('dicho'), 24000); await ms(2400);
-  } },
-  { pagina: 'sobre', async hacer() { await bajar(0); await decir('quien'); await ms(900); } },
-  { pagina: 'sobre', async hacer() {
+  },
+  async () => { await bajar(alto($('#sobre-mi')!) - 80); await decir('quien'); await ms(2600); },
+  async () => {
     const t = $('[data-trayecto]')!;
-    await bajar(alto(t.closest('section')!) - 100);
+    await bajar(alto(t.parentElement!) - 80);
     const voz = decir('trayectoria'); voz.catch(() => {});
     await bajar(alto(t) + t.offsetHeight - innerHeight * .7, Math.max(6, t.querySelectorAll('li').length * 2.4));
     await voz; await ms(600);
-  } },
-  { pagina: 'sobre', async hacer() { await centrar($('.grupos')!.closest('section')!); await ms(3200); } },
-  { pagina: 'sobre', async hacer() { await centrar($('#web')!); await decir('web'); await ms(500); } },
-  { pagina: 'sobre', async hacer() { await centrar($('#contacto')!); await decir('contacto'); } },
+  },
+  async () => {
+    const k = $('[data-karaoke]')!;
+    await bajar(alto(k) + (k.offsetHeight - innerHeight) * .05);
+    await hasta(() => k.classList.contains('dicho'), 24000); await ms(2400);
+  },
+  // Acaba al final de la página, sin decir nada más: ahí están el correo y los enlaces.
+  () => bajar(document.documentElement.scrollHeight),
 ];
 
-async function llegar(pagina: Pagina) {
-  const url = ruta(document.documentElement.lang as Idioma, pagina);
+/** Todo lo que enseña está en la portada. Si empieza en otra página, primero va allí. */
+async function llegar() {
+  const url = ruta(document.documentElement.lang as Idioma, 'inicio');
   if (location.pathname === url) return;
   const cargada = new Promise<void>((r) => document.addEventListener('astro:page-load', () => r(), { once: true }));
   navegando = true;
@@ -93,7 +93,7 @@ async function seguir() {
   const mio = control = new AbortController();
   mando.guiada = true; inicio = performance.now(); escena.despertar(); pintar('activa');
   try {
-    for (; paso < PASOS.length; paso++) { await llegar(PASOS[paso].pagina); pintar('activa'); await PASOS[paso].hacer(); }
+    for (; paso < PASOS.length; paso++) { await llegar(); pintar('activa'); await PASOS[paso](); }
     control = null; mando.guiada = false; paso = proyecto = 0; pintar('nada');
   } catch (e) {
     // Detenida a propósito: no hay nada que hacer. Cualquier otro fallo no debe dejarla a medias.

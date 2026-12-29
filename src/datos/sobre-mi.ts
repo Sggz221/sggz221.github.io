@@ -1,17 +1,15 @@
 import type { Idioma } from '../i18n';
 
 interface Sobre {
-  descripcion: string; entradilla: string; parrafos: string[];
+  entradilla: string; parrafos: string[];
   // `corto` es lo que escribe la matriz de puntos, en dos líneas.
   trayectoria: { titulo: string; etapas: { cuando: string; corto: [string, string]; que: string }[] };
   herramientas: { titulo: string; grupos: [string, string][] };
   web: { titulo: string; parrafos: string[]; codigo: string };
-  contacto: { titulo: string; conCorreo: string; sinCorreo: string; correo: string; linkedin: string };
 }
 
 export const sobre: Record<Idioma, Sobre> = {
   es: {
-    descripcion: 'Quién es Samuel Gómez, qué ha hecho y con qué trabaja.',
     entradilla: 'Soy programador en España. Me interesan la arquitectura, los patrones de diseño y el código que otra persona puede mantener.',
     parrafos: [
       'Trabajo en toda la aplicación: diseño la API, modelo los datos y hago la interfaz que los usa. Me interesa sobre todo que varias personas compartan el mismo estado sin que nada se desajuste. Es lo que hay debajo de TriviUp y de Howls in the Dark.',
@@ -35,10 +33,8 @@ export const sobre: Record<Idioma, Sobre> = {
       'Los clics y los roces se generan al momento con Web Audio. La voz de la asistente es de ElevenLabs.',
       'La he hecho con la ayuda de Claude Code. Cada cambio que subo al repositorio se compila y se publica solo, con GitHub Actions y GitHub Pages.',
     ], codigo: 'Ver el código' },
-    contacto: { titulo: 'Contacto', conCorreo: 'Puedes escribirme por correo o por LinkedIn.', sinCorreo: 'La forma más directa de escribirme es LinkedIn.', correo: 'Enviar un correo', linkedin: 'Escribirme en LinkedIn' },
   },
   en: {
-    descripcion: 'Who Samuel Gómez is, what he has done and what he works with.',
     entradilla: 'I am a programmer based in Spain. I care about architecture, design patterns and code that someone else can maintain.',
     parrafos: [
       'I work across the whole application: I design the API, model the data and build the interface that uses them. What interests me most is getting several people to share the same state without anything drifting apart. That is what sits under TriviUp and Howls in the Dark.',
@@ -62,6 +58,5 @@ export const sobre: Record<Idioma, Sobre> = {
       'Clicks and hovers are synthesised on the spot with Web Audio. The assistant\'s voice comes from ElevenLabs.',
       'I made it with help from Claude Code. Every change I push to the repository is built and published automatically, with GitHub Actions and GitHub Pages.',
     ], codigo: 'See the code' },
-    contacto: { titulo: 'Contact', conCorreo: 'You can reach me by email or on LinkedIn.', sinCorreo: 'The quickest way to reach me is LinkedIn.', correo: 'Send an email', linkedin: 'Message me on LinkedIn' },
   },
 };

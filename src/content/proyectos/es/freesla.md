@@ -9,7 +9,6 @@ imagenAlt: Escritorio de Mac con la isla de Freesla abierta sobre el notch, most
 web: https://freeslaweb.xyz/
 codigo:
   - { nombre: Ver el código, url: 'https://github.com/Sggz221/Freesla' }
-destacado: true
 orden: 1
 ---
 

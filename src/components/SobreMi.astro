@@ -1,0 +1,40 @@
+---
+// Quién es Samuel, con qué trabaja y su trayectoria. Es una sección de la portada.
+import Trayectoria from './Trayectoria.astro';
+import { sobre } from '../datos/sobre-mi';
+import { t, type Idioma } from '../i18n';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const s = sobre[idioma];
+---
+<section class="ancho sobre" id="sobre-mi">
+  <div class="cabeza" data-carga>
+    <h2>{t(idioma).menu.sobre}<span class="ancla" data-guia="quien"></span></h2>
+    <p>{s.entradilla}</p>
+  </div>
+  <div class="cuerpo">
+    <div class="prosa" data-carga>{s.parrafos.map((p) => <p>{p}</p>)}</div>
+    <div class="herramientas" data-carga>
+      <h3>{s.herramientas.titulo}</h3>
+      <dl>{s.herramientas.grupos.map(([grupo, cosas]) => <div><dt>{grupo}</dt><dd>{cosas}</dd></div>)}</dl>
+    </div>
+  </div>
+  <div class="camino">
+    <h3><span data-carga>{s.trayectoria.titulo}</span><span class="ancla" data-guia="trayectoria"></span></h3>
+    <Trayectoria etapas={s.trayectoria.etapas} />
+  </div>
+</section>
+<style>
+  .sobre { margin-top: clamp(6rem, 13vw, 10rem); display: grid; gap: clamp(2.5rem, 6vw, 4rem); }
+  .cabeza { display: grid; gap: 1rem; }
+  .cabeza p { max-width: 27em; font-size: clamp(1.3rem, 1.15rem + .8vw, 1.75rem); line-height: 1.38; letter-spacing: -.01em; }
+  .cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem clamp(3rem, 7vw, 6rem); align-items: start; }
+  :is(h2, h3) .ancla { margin-left: 4rem; }
+  h3 { font-size: 1.5rem; }
+  .herramientas { display: grid; gap: 1.2rem; }
+  dl { display: grid; gap: 1rem; }
+  dt { color: var(--suave); }
+  dd { margin: 0; }
+  .camino { display: grid; gap: 1.4rem; margin-top: clamp(1rem, 4vw, 3rem); }
+  @media (max-width: 860px) { .cuerpo { grid-template-columns: minmax(0, 1fr); } }
+</style>

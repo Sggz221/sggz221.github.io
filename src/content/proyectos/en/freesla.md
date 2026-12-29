@@ -9,7 +9,6 @@ imagenAlt: Mac desktop with the Freesla island open over the notch, showing musi
 web: https://freeslaweb.xyz/
 codigo:
   - { nombre: See the code, url: 'https://github.com/Sggz221/Freesla' }
-destacado: true
 orden: 1
 ---
 

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO } from '../config';
+import { sobre } from '../datos/sobre-mi';
+import { ruta, type Idioma } from '../i18n';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const { web } = sobre[idioma];
+---
+<Base idioma={idioma} otra={ruta(idioma === 'es' ? 'en' : 'es', 'hecha')} titulo={web.titulo} descripcion={web.parrafos[0]}>
+  <div class="ancho">
+    <header class="cabecera-pagina" data-carga><h1>{web.titulo}<span class="ancla" data-guia="web"></span></h1></header>
+    <div class="prosa" data-carga>{web.parrafos.map((p) => <p>{p}</p>)}</div>
+    <div class="botones" data-carga><a class="boton" href={SITIO.repositorio} rel="noopener"><Icono nombre="codigo" />{web.codigo}</a></div>
+  </div>
+</Base>
+<style>
+  h1 .ancla { margin-left: 4rem; }
+  .prosa { max-width: 680px; }
+  .botones { margin-top: 2rem; }
+</style>

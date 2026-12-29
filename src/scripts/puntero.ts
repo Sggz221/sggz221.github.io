@@ -95,12 +95,3 @@ alEntrar((senal) => {
     }, { signal: senal, capture: true });
   }
 });
-
-// Las dos columnas del muro avanzan a distinta velocidad al desplazarse.
-alEntrar((senal) => {
-  if (reducido() || !matchMedia('(min-width: 801px)').matches) return;
-  document.querySelectorAll<HTMLElement>('.muro > .pieza').forEach((p, i) => {
-    const recorrido = i % 3 === 1 ? 64 : 18;
-    senal.addEventListener('abort', scroll(animate(p, { y: [recorrido, -recorrido] }, { ease: 'linear' }), { target: p, offset: ['start end', 'end start'] }));
-  });
-});

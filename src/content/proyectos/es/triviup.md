@@ -10,7 +10,6 @@ web: https://triviup.up.railway.app/
 codigo:
   - { nombre: Código del frontend, url: 'https://github.com/Sggz221/TriviUpFrontend' }
   - { nombre: Código del backend, url: 'https://github.com/charlieecy/TriviUpBackend' }
-destacado: true
 orden: 2
 ---
 

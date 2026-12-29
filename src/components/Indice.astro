@@ -6,15 +6,16 @@ import { hayBlog, proyectos, slug } from '../contenido';
 import { ruta, t, type Idioma } from '../i18n';
 interface Props { idioma: Idioma; actual: string }
 const { idioma, actual } = Astro.props;
-const x = t(idioma), sobre = ruta(idioma, 'sobre');
+const x = t(idioma);
 const entradas = [
   { texto: x.menu.inicio, href: ruta(idioma, 'inicio') },
   { texto: x.menu.proyectos, href: ruta(idioma, 'proyectos') },
   ...(await proyectos(idioma)).map((p) => ({ texto: p.data.titulo, href: ruta(idioma, 'proyectos', slug(p)), nota: x.indice.proyecto })),
+  { texto: x.menu.sobre, href: ruta(idioma, 'sobre') },
   ...(await hayBlog(idioma) ? [{ texto: x.menu.blog, href: ruta(idioma, 'blog') }] : []),
-  { texto: x.menu.sobre, href: sobre },
-  { texto: x.hecha, href: `${sobre}#web`, nota: x.menu.sobre },
-  { texto: x.indice.contacto, href: `${sobre}#contacto`, nota: x.menu.sobre },
+  { texto: x.hecha, href: ruta(idioma, 'hecha') },
+  // El contacto está en el pie de todas las páginas.
+  { texto: x.indice.contacto, href: `${actual}#contacto` },
 ] as { texto: string; href: string; nota?: string }[];
 ---
 <dialog class="indice" data-indice aria-label={x.indice.nombre}>

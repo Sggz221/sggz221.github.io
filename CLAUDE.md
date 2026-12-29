@@ -10,6 +10,14 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `npm run build`: compila en `dist/`. Ejecútalo antes de dar algo por terminado
 - Push a `main`: publica la web con `.github/workflows/publicar.yml`. Ese archivo no se borra
 
+## Estructura
+
+Un solo recorrido en la portada, en este orden: quién es, proyectos (`#proyectos`), sobre mí (`#sobre-mi`), blog si hay entradas, reflexión y pie con el contacto (`#contacto`). Página propia solo para lo que tiene fondo: cada proyecto, «Cómo está hecha» y el blog.
+
+- Cada cosa se dice en un único sitio. Antes de añadir una sección, un enlace o un botón, comprueba que no esté ya en otro.
+- El contacto está solo en el pie: correo a la vista, LinkedIn y GitHub, sin frases que inviten a escribir ni botones en otras secciones. La única invitación es el último verso de la reflexión. La asistente da el contacto si se lo preguntan, nunca por su cuenta.
+- `/proyectos/` y `/sobre-mi/` redirigen a su sección (`redirects` en `astro.config.mjs`).
+
 ## Dónde está cada cosa
 
 - `src/content/proyectos/{es,en}/*.md` y `src/content/blog/{es,en}/*.md`: contenido por idioma. El esquema está en `src/content.config.ts`
@@ -17,11 +25,13 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/vistas/`: las páginas de verdad, con `idioma` como propiedad. Los archivos de `src/pages/` y `src/pages/en/` solo las llaman
 - `src/content/proyectos/img/`: capturas, en proporción 5:3
 - `src/config.ts`: nombre, enlaces y correo
-- `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí»
+- `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí», y el texto de «Cómo está hecha»
 - `src/datos/guion.ts`: frases de la asistente y de la reflexión (`REFLEXION`), con el segundo en que está cada una en `public/voz/gema-es.mp3` y `emma-en.mp3`
 - `src/styles/global.css`: variables de color, tipografía y estilos comunes
 - `src/components/Retrato.astro`: retrato en puntos. La foto es `src/assets/perfil.png` y los puntos salen de `perfil-trama.png`, la misma en gris y con el fondo a negro. Si cambias una, cambia la otra. Sin foto dibuja las iniciales
-- `src/components/Muro.astro` y `Tarjeta.astro`: muro de proyectos y cada lámina
+- `src/components/SobreMi.astro`: sección «Sobre mí» de la portada
+- `src/vistas/Hecha.astro`: página «Cómo está hecha»
+- `src/components/Tarjeta.astro`: lámina de proyecto, para la tira que se ve sin WebGL o con movimiento reducido
 - `src/components/Trayectoria.astro`: trayectoria animada con el desplazamiento
 - `src/components/Portada.astro` y `src/scripts/portada.ts`: terminal y presentación, una vez por sesión
 - `src/components/Indice.astro` y `src/scripts/indice.ts`: índice a pantalla completa con el tambor
@@ -35,7 +45,7 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/scripts/sonido.ts`: sonidos sintetizados y reproducción de la voz
 - `src/scripts/pagina.ts`: `alEntrar`, para código que se inicia en cada página
 - `src/scripts/carga.ts`: esqueleto y frente de carga
-- `src/scripts/puntero.ts`: luz e imán de los botones, inclinación de las láminas y paralaje del muro
+- `src/scripts/puntero.ts`: luz e imán de los botones e inclinación de las láminas
 
 ## Navegación sin recarga
 
@@ -46,7 +56,7 @@ La web usa `ClientRouter` para que el asistente y su voz no se corten. Los módu
 - Todo texto visible existe en español y en inglés. Si cambias uno, cambia el otro. Al traducir no añadas ni quites datos.
 - Los textos van en primera persona, salvo los del asistente. Hablan en nombre de Samuel: no inventes hechos, cifras, opiniones ni experiencias. Si falta un dato, pregúntalo.
 - Un proyecto a medias se publica con `enCurso: true`, que muestra «En desarrollo».
-- La sección «Cómo está hecha esta web» de «Sobre mí» y el comando `stack` de la terminal dicen qué tecnologías usa la web. Si cambian, actualízalos.
+- La página «Cómo está hecha» y el comando `stack` de la terminal dicen qué tecnologías usa la web. Si cambian, actualízalos.
 - Un borrador empieza por `_` y lleva `borrador: true`. Git lo ignora.
 - Samuel se presenta como desarrollador full-stack, no backend.
 - Las entradas del blog las escribe Samuel. No redactes ninguna: como mucho corrige las suyas sin cambiarles la voz. Sin entradas, el blog desaparece solo (`hayBlog`).
@@ -74,14 +84,15 @@ Las eligió Samuel. No las cambies aunque una regla general diga otra cosa.
 - La terminal deja cambiar el idioma desde el primer momento, en su barra. Por defecto, el del sistema, y si no es español, inglés. Avisa de que la web se disfruta mejor con sonido.
 - Índice en lugar de menú: botones redondos arriba (inicio, idioma, sonido, índice) y un tambor de revólver a pantalla completa. La entrada central es grande y las vecinas se alejan girando. Rueda, dedo y flechas, con un chasquido por entrada. Con movimiento reducido es una lista.
 - Reflexión de la portada: fija en el centro, con el asistente encima. Las palabras se rellenan como un karaoke con la voz o con el desplazamiento.
-- La web se enseña sola. Si el visitante no hace nada, la terminal arranca, la presentación avanza y el asistente recorre proyectos, reflexión, «Sobre mí» y contacto. Cualquier gesto lo detiene al momento (mover el puntero o activar el sonido, no) y un botón deja seguir donde se quedó. Quien se salta la entrada no recibe visita, y con movimiento reducido no hay. Sin respuesta, el sonido se queda apagado.
+- La web se enseña sola. Si el visitante no hace nada, la terminal arranca, la presentación avanza y el asistente recorre la portada: proyectos, sobre mí, trayectoria y reflexión. Acaba al final de la página, en silencio. Cualquier gesto lo detiene al momento (mover el puntero o activar el sonido, no) y un botón deja seguir donde se quedó. Quien se salta la entrada no recibe visita, y con movimiento reducido no hay. Sin respuesta, el sonido se queda apagado.
 - Asistente: una pelota de puntos que se estira hacia donde se mueve y enciende la retícula a su paso. Habla con el visitante y de Samuel en tercera persona, nunca como si fuera él. Dice que la web se ha hecho con ayuda de Claude Code. Cada frase, una vez por sesión, y sin tapar el texto que se está leyendo.
 - Para colocarlo junto a algo, pon `<span class="ancla" data-guia="tema"></span>` a su lado. `tema` es una clave de `guion.ts`.
 - Portada con carrusel de lente: la del centro, nítida; hacia los lados el cristal pinza la imagen, separa sus colores y la deshace en puntos. La del centro se inclina con paralaje hacia el puntero, como las láminas.
-- Clic en un proyecto, en el carrusel y en el muro: el primero hace que el asistente lo cuente y muestra «Abrir proyecto»; el segundo lo abre. El título, el teclado y abrir en otra pestaña van directos. Los proyectos no se cuentan solos al pasar de uno a otro.
+- Los nombres de todos los proyectos están siempre a la vista encima del carrusel, y al pulsar uno pasa al centro.
+- Clic en un proyecto: el primero hace que el asistente lo cuente y muestra «Abrir proyecto»; el segundo lo abre. El título, el teclado y abrir en otra pestaña van directos. Los proyectos no se cuentan solos al pasar de uno a otro.
 - Voz: Gema en español y Emma en inglés, porque la de Gema falla en inglés. Por eso el asistente habla en femenino («soy la asistente»). En español «Samuel» lleva el acento al final. Para grabarlo se escribe «Samuél»; en los subtítulos, «Samuel».
 - Sonido solo con permiso (la terminal o el botón de la cabecera). Roces casi imperceptibles y clics cortos y graves, sintetizados. Nada de archivos de efectos.
-- En la página de proyectos, láminas sueltas en un muro de dos columnas desiguales (`Muro.astro`), con el texto debajo. Están todos: los que no tienen captura muestran su inicial en puntos. Sin tarjeta que los envuelva.
+- Los proyectos sin captura muestran su inicial en puntos.
 - Al pasar el puntero, la lámina entera se inclina como una pieza, con un reflejo en bandas diagonales que se deshacen en puntos. La luz radial del puntero solo se ve en el canto, nunca sobre la captura.
 - Lenguaje de movimiento: la luz viaja siempre en diagonal, de arriba a la izquierda a abajo a la derecha, y la materia son los puntos. Toda animación nueva sale de ahí.
 - Botones: al pasar el puntero crecen un poco y una luz radial nace en el puntero y lo sigue con un muelle. Ilumina el interior y el canto, siempre recortada a la forma del botón.

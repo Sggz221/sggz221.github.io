@@ -9,7 +9,6 @@ imagenAlt: Portada de Howls in the Dark, con un lobo aullando a la luna y el for
 web: https://howlsinthedark-production.up.railway.app/
 codigo:
   - { nombre: Ver el código, url: 'https://github.com/Sggz221/howlsinthedark' }
-destacado: true
 orden: 3
 ---
 

@@ -1,5 +1,5 @@
 import { scroll } from 'motion';
-import { alEntrar, guardar } from './pagina';
+import { alEntrar, guardar, reducido } from './pagina';
 import { alCambiarSonido, ponerSonido, sonidos, suena } from './sonido';
 
 const pintar = (v: boolean) => {
@@ -27,3 +27,11 @@ alEntrar((signal) => {
   }, { signal });
   document.querySelector('[data-idioma]')?.addEventListener('click', (e) => guardar('localStorage', 'idioma', (e.currentTarget as HTMLElement).dataset.idioma!), { signal });
 });
+
+// Un enlace a una sección de esta misma página baja hasta ella en vez de saltar.
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#"]');
+  if (!a || a.pathname !== location.pathname || a.origin !== location.origin || reducido()) return;
+  document.documentElement.classList.add('desliza');
+  setTimeout(() => document.documentElement.classList.remove('desliza'), 1500);
+}, { capture: true });

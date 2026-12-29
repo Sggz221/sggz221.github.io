@@ -9,7 +9,6 @@ imagenAlt: Howls in the Dark cover, with a wolf howling at the moon and the form
 web: https://howlsinthedark-production.up.railway.app/
 codigo:
   - { nombre: See the code, url: 'https://github.com/Sggz221/howlsinthedark' }
-destacado: true
 orden: 3
 ---
 

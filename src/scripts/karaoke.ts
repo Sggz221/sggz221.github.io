@@ -42,18 +42,23 @@ alEntrar((senal) => {
   };
   const seguir = () => { marcha ||= requestAnimationFrame(pintar); };
 
+  let pausa = 0;
   const cambiar = (v: boolean) => {
     if (v === dentro) return;
-    dentro = v;
-    campo.oleaje(v ? .75 : .3);
-    escena.recitar(v);
-    if (v && !contada) {
-      escena.narrar([inicio, fin]).then((suena) => {
-        // En la visita guiada las palabras avanzan solas aunque no haya voz.
-        if (!(suena || mando.guiada) || senal.aborted || !dentro) return;
-        contada = true; arranque = performance.now(); seguir();
-      });
-    } else if (!v && arranque && hablado < fin) { escena.parar(); arranque = 0; }
+    dentro = v; clearTimeout(pausa);
+    // Quien solo pasa por aquí de camino a otra sección no la activa.
+    if (v) { pausa = window.setTimeout(entrar, 280); return; }
+    campo.oleaje(.3); escena.recitar(false);
+    if (arranque && hablado < fin) { escena.parar(); arranque = 0; }
+  };
+  const entrar = () => {
+    campo.oleaje(.75); escena.recitar(true);
+    if (contada) return;
+    escena.narrar([inicio, fin]).then((suena) => {
+      // En la visita guiada las palabras avanzan solas aunque no haya voz.
+      if (!(suena || mando.guiada) || senal.aborted || !dentro) return;
+      contada = true; arranque = performance.now(); seguir();
+    });
   };
   const parar = scroll((p: number) => {
     if (document.documentElement.classList.contains('portada')) return;
@@ -62,5 +67,5 @@ alEntrar((senal) => {
     cambiar(p > .02 && p < .985);
     if (avance !== visto) { visto = avance; seguir(); }
   }, { target: caja, offset: ['start start', 'end end'] });
-  senal.addEventListener('abort', () => { parar(); cancelAnimationFrame(marcha); if (dentro) { escena.recitar(false); if (hablado < fin) escena.parar(); } });
+  senal.addEventListener('abort', () => { parar(); clearTimeout(pausa); cancelAnimationFrame(marcha); if (dentro) { escena.recitar(false); if (hablado < fin) escena.parar(); } });
 });

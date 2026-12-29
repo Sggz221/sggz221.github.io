@@ -9,7 +9,7 @@ const { etapas } = Astro.props;
   <ol>
     {etapas.map((e) => (
       <li>
-        <h3>{e.cuando}</h3>
+        <h4>{e.cuando}</h4>
         <p>{e.que}</p>
       </li>
     ))}
@@ -19,7 +19,7 @@ const { etapas } = Astro.props;
 <style>
   .visor { display: none; }
   ol { list-style: none; padding: 0; display: grid; gap: 2.2rem; max-width: 40rem; }
-  h3 { font-size: 1.125rem; letter-spacing: 0; font-weight: 400; color: var(--suave); }
+  h4 { font-size: 1.125rem; letter-spacing: 0; font-weight: 400; color: var(--suave); }
   p { margin-top: .35rem; font-size: clamp(1.4rem, 1.25rem + .7vw, 1.8rem); line-height: 1.32; letter-spacing: -.01em; }
 
   .trayecto.vivo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5rem); }
@@ -35,13 +35,13 @@ const { etapas } = Astro.props;
     background-image: radial-gradient(circle at 3px 7px, var(--acento) 2px, transparent 2.6px);
     clip-path: inset(0 0 calc(100% - var(--avance, 0) * 100%) 0);
   }
-  .vivo li { min-height: 62dvh; display: flex; flex-direction: column; justify-content: center; opacity: .42; transform: translate(14px, 14px); transition: opacity .5s, transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .vivo li { min-height: 50dvh; display: flex; flex-direction: column; justify-content: center; opacity: .42; transform: translate(14px, 14px); transition: opacity .5s, transform .7s cubic-bezier(.2, .8, .2, 1); }
   .vivo li.actual { opacity: 1; transform: none; }
 
   @media (max-width: 800px) {
     .trayecto.vivo { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .vivo .visor { top: 0; height: 190px; z-index: 1; background: linear-gradient(var(--fondo) 88%, transparent); }
-    .vivo li { min-height: 46dvh; }
+    .vivo li { min-height: 40dvh; }
   }
 </style>
 

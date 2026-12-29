@@ -122,6 +122,8 @@ p { text-wrap: pretty; }
 :is(.mas, .pie li a):focus-visible::after { clip-path: inset(0); }
 @media (hover: hover) { :is(.mas, .pie li a):hover::after { clip-path: inset(0); } }
 
+html.desliza { scroll-behavior: smooth; }
+
 /* Punto donde se coloca el asistente. No ocupa sitio. */
 .ancla { display: inline-block; width: 0; height: 0; vertical-align: middle; }
 

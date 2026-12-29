@@ -1,7 +1,7 @@
 // La escena de entrada: terminal, presentación del asistente y elección de destino.
 import { navigate } from 'astro:transitions/client';
 import { animate, springValue } from 'motion';
-import { TEXTOS, ruta, type Idioma, type Pagina } from '../i18n';
+import { SECCIONES, TEXTOS, ruta, type Idioma, type Pagina } from '../i18n';
 import type { Tema } from '../datos/guion';
 import { escena, grande, sinSaludarIdioma } from './asistente';
 import { campo } from './campo';
@@ -299,12 +299,12 @@ alEntrar((senal) => {
     escena.acompanar(como, guiada ? 'visita' : elegido ? 'contigo' : undefined);
     resto.forEach((e) => { e.inert = false; });
     setTimeout(() => {
-      const aqui = idioma === actual && (pagina === 'inicio' || pagina === 'proyectos');
+      const aqui = idioma === actual && pagina !== 'blog', seccion = SECCIONES[pagina as keyof typeof SECCIONES];
       const guiar = () => { if (guiada) document.dispatchEvent(new Event('visita:empezar')); };
-      if (!aqui) { document.addEventListener('astro:page-load', guiar, { once: true }); sinSaludarIdioma(); navigate(pagina === 'proyectos' ? `${ruta(idioma, 'inicio')}#proyectos` : ruta(idioma, pagina)); return; }
+      if (!aqui) { document.addEventListener('astro:page-load', guiar, { once: true }); sinSaludarIdioma(); navigate(ruta(idioma, pagina)); return; }
       raiz.classList.remove('portada');
       document.dispatchEvent(new Event('portada:fin')); guiar();
-      if (pagina === 'proyectos') document.getElementById('proyectos')!.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+      if (seccion) document.getElementById(seccion)!.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
     }, 380);
   }
   caja.querySelectorAll('[data-saltar]').forEach((b) => en(b, 'click', saltar));

@@ -5,10 +5,14 @@ const RUTAS = {
   inicio: { es: '/', en: '/en/' },
   proyectos: { es: '/proyectos/', en: '/en/projects/' },
   blog: { es: '/blog/', en: '/en/blog/' },
-  sobre: { es: '/sobre-mi/', en: '/en/about/' },
+  hecha: { es: '/como-esta-hecha/', en: '/en/how-it-is-made/' },
 } as const;
-export type Pagina = keyof typeof RUTAS;
-export const ruta = (idioma: Idioma, pagina: Pagina, id = '') => RUTAS[pagina][idioma] + (id && `${id}/`);
+// Proyectos y «Sobre mí» son secciones de la portada. Cada proyecto sí tiene su página.
+export const SECCIONES = { proyectos: 'proyectos', sobre: 'sobre-mi' } as const;
+export type Pagina = keyof typeof RUTAS | keyof typeof SECCIONES;
+export const ruta = (idioma: Idioma, pagina: Pagina, id = ''): string => (pagina in SECCIONES && !id
+  ? `${RUTAS.inicio[idioma]}#${SECCIONES[pagina as keyof typeof SECCIONES]}`
+  : RUTAS[pagina as keyof typeof RUTAS][idioma] + (id && `${id}/`));
 export const rss = { es: '/rss.xml', en: '/en/rss.xml' };
 
 export const TEXTOS = {
@@ -28,13 +32,10 @@ export const TEXTOS = {
       titular: 'Samuel Gómez, desarrollador full-stack',
       entradilla: 'Hago APIs, sistemas en tiempo real e interfaces web. En mi tiempo libre, apps para Mac y juegos.',
       ver: 'Ver proyectos',
-      todos: 'Todos los proyectos',
       todas: 'Todas las entradas',
     },
-    carrusel: { nombre: 'Proyectos destacados', anterior: 'Proyecto anterior', siguiente: 'Proyecto siguiente', abrir: 'Abrir proyecto' },
+    carrusel: { nombre: 'Proyectos', elegir: 'Elegir proyecto', abrir: 'Abrir proyecto' },
     proyectos: {
-      descripcion: 'Proyectos de Samuel Gómez: qué son, qué decisiones tomé y dónde verlos.',
-      entradilla: 'Qué es cada uno, qué problema tuve que resolver y por qué lo resolví así.',
       visitar: 'Visitar la web', siguiente: 'Siguiente proyecto', estado: 'Estado', enCurso: 'En desarrollo', cuando: 'Cuándo', papel: 'Mi papel', stack: 'Tecnologías',
     },
     blog: {
@@ -60,7 +61,7 @@ export const TEXTOS = {
     },
     asistente: {
       nombre: 'Asistente de la página', abrir: 'Preguntar a la asistente', cerrar: 'Cerrar', pregunta: '¿Qué quieres saber?', visita: 'Enséñamelo todo', pausar: 'Pausar la visita', seguir: 'Seguir la visita',
-      quien: '¿Quién es Samuel?', como: '¿Cómo está hecha esta web?', proyectos: 'Enséñame sus proyectos', contacto: '¿Cómo hablo con él?', dormir: 'Descansa un rato', repetir: 'Repite la presentación',
+      quien: '¿Quién es Samuel?', como: '¿Cómo está hecha esta web?', contacto: '¿Cómo hablo con él?', dormir: 'Descansa un rato', repetir: 'Repite la presentación',
     },
   },
   en: {
@@ -79,13 +80,10 @@ export const TEXTOS = {
       titular: 'Samuel Gómez, full-stack developer',
       entradilla: 'I build APIs, real-time systems and web interfaces. In my spare time, Mac apps and games.',
       ver: 'See projects',
-      todos: 'All projects',
       todas: 'All posts',
     },
-    carrusel: { nombre: 'Featured projects', anterior: 'Previous project', siguiente: 'Next project', abrir: 'Open project' },
+    carrusel: { nombre: 'Projects', elegir: 'Choose a project', abrir: 'Open project' },
     proyectos: {
-      descripcion: 'Projects by Samuel Gómez: what they are, the decisions behind them and where to see them.',
-      entradilla: 'What each one is, the problem I had to solve and why I solved it that way.',
       visitar: 'Visit the site', siguiente: 'Next project', estado: 'Status', enCurso: 'In progress', cuando: 'When', papel: 'My role', stack: 'Built with',
     },
     blog: {
@@ -111,7 +109,7 @@ export const TEXTOS = {
     },
     asistente: {
       nombre: 'Page assistant', abrir: 'Ask the assistant', cerrar: 'Close', pregunta: 'What would you like to know?', visita: 'Show me everything', pausar: 'Pause the tour', seguir: 'Resume the tour',
-      quien: 'Who is Samuel?', como: 'How was this site made?', proyectos: 'Show me his projects', contacto: 'How do I reach him?', dormir: 'Take a break', repetir: 'Play the introduction again',
+      quien: 'Who is Samuel?', como: 'How was this site made?', contacto: 'How do I reach him?', dormir: 'Take a break', repetir: 'Play the introduction again',
     },
   },
 } as const;

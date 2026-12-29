@@ -109,7 +109,8 @@ alEntrar((senal) => {
   const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return;
   const fichas = [...raiz.querySelectorAll<HTMLElement>('[data-ficha]')], N = fichas.length;
-  const marcas = [...raiz.querySelectorAll('.posicion i')];
+  const marcas = [...raiz.querySelectorAll<HTMLElement>('[data-ir]')];
+  const nombrar = (i: number, v: boolean) => { marcas[i].classList.toggle('activa', v); marcas[i].setAttribute('aria-pressed', String(v)); };
 
   const pieza = (tipo: number, codigo: string) => { const s = gl.createShader(tipo)!; gl.shaderSource(s, codigo); gl.compileShader(s); return s; };
   const prog = gl.createProgram()!;
@@ -190,7 +191,7 @@ alEntrar((senal) => {
     entrada = Math.min(1, entrada + dt / 1.5);
     raton.sobre += (raton.meta - raton.sobre) * Math.min(1, dt * 8);
     const cual = mod(Math.round(pos));
-    if (cual !== actual) { fichas[actual].classList.remove('activa'); marcas[actual].classList.remove('activa'); actual = cual; fichas[cual].classList.add('activa'); marcas[cual].classList.add('activa'); sonidos.paso(); }
+    if (cual !== actual) { fichas[actual].classList.remove('activa'); actual = cual; fichas[cual].classList.add('activa'); sonidos.paso(); }
 
     // La cuadrícula de puntos coincide con la de la página, que está fija a la ventana.
     const r = escena.getBoundingClientRect();
@@ -230,12 +231,14 @@ alEntrar((senal) => {
     if (contarProyecto(s, junto(f))) marcar(s); else enlace().click();
   };
   abrir.addEventListener('click', () => enlace().click());
-  const ir = (n: number) => { if (contado && mod(n) !== mod(Math.round(meta))) { marcar(''); asistente.parar(); } meta = n; seguir(); };
+  const ir = (n: number) => { if (contado && mod(n) !== mod(Math.round(meta))) { marcar(''); asistente.parar(); } meta = n; marcas.forEach((_, i) => nombrar(i, i === mod(Math.round(n)))); seguir(); };
 
-  raiz.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) => b.addEventListener('click', () => ir(Math.round(meta) + Number(b.dataset.paso))));
+  marcas.forEach((b, i) => b.addEventListener('click', () => mando.carrusel!.mostrar(i)));
   raiz.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') ir(Math.round(meta) - 1);
-    else if (e.key === 'ArrowRight') ir(Math.round(meta) + 1);
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!d) return;
+    ir(Math.round(meta) + d);
+    if (marcas.includes(document.activeElement as HTMLElement)) marcas[mod(Math.round(meta))].focus({ preventScroll: true });
   });
 
   const lugar = (e: PointerEvent) => { const r = escena.getBoundingClientRect(); return { x: e.clientX - r.left - W / 2, y: e.clientY - r.top - H / 2 }; };

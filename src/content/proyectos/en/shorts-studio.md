@@ -5,7 +5,6 @@ periodo: Since December 2026
 papel: Personal project
 stack: [Swift, SwiftUI, Python, OpenGL, FFmpeg, ElevenLabs]
 enCurso: true
-destacado: true
 orden: 5
 ---
 

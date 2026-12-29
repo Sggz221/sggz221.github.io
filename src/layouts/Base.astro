@@ -78,18 +78,17 @@ const esInicio = actual === ruta(idioma, 'inicio');
       </div>
     </div></header>
     <main id="contenido"><slot /></main>
-    <footer>
+    <footer id="contacto" aria-label={x.indice.contacto}>
       <div class="ancho pie">
-        <p>{SITIO.nombre}, {new Date().getFullYear()}</p>
-        <span class="ancla" data-guia="claude"></span>
+        <ul class="donde">
+          {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a></li>}
+          <li><a href={SITIO.linkedin} rel="me noopener">LinkedIn</a></li>
+          <li><a href={SITIO.github} rel="me noopener">GitHub</a></li>
+        </ul>
         <ul>
-          <li><a href={ruta(idioma, 'proyectos')}><Icono nombre="proyectos" />{x.menu.proyectos}</a></li>
-          <li><a href={ruta(idioma, 'sobre')}><Icono nombre="sobre" />{x.menu.sobre}</a></li>
-          {SITIO.correo && <li><a href={`mailto:${SITIO.correo}`}><Icono nombre="correo" />{x.correo}</a></li>}
-          <li><a href={SITIO.linkedin} rel="me noopener" data-contacto><Icono nombre="linkedin" />LinkedIn</a></li>
-          <li><a href={SITIO.github} rel="me noopener"><Icono nombre="github" />GitHub</a></li>
-          <li><a href={`${ruta(idioma, 'sobre')}#web`}><Icono nombre="codigo" />{x.hecha}</a></li>
-          {blog && <li><a href={rss[idioma]}><Icono nombre="rss" />RSS</a></li>}
+          <li>{SITIO.nombre}, {new Date().getFullYear()}</li>
+          <li><a href={ruta(idioma, 'hecha')}>{x.hecha}</a></li>
+          {blog && <li><a href={rss[idioma]}>RSS</a></li>}
         </ul>
       </div>
     </footer>
@@ -115,9 +114,10 @@ const esInicio = actual === ruta(idioma, 'inicio');
   [data-sonido] :global([data-icono='volumen']), [data-sonido][aria-pressed='true'] :global([data-icono='silencio']) { display: none; }
   [data-sonido][aria-pressed='true'] :global([data-icono='volumen']) { display: inline-flex; }
   footer { margin-top: clamp(5rem, 12vw, 8rem); border-top: 1px solid var(--linea); }
-  .pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; padding-block: 1.4rem; color: var(--suave); font-size: .98rem; }
-  .pie ul { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 0; list-style: none; }
-  .pie li a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none; }
+  .pie { display: grid; gap: .4rem; padding-block: clamp(2rem, 5vw, 3.2rem) clamp(1.4rem, 3vw, 2rem); color: var(--suave); }
+  .pie ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.6rem; padding: 0; list-style: none; }
+  .pie .donde { gap: 0 clamp(1.6rem, 4vw, 3rem); color: var(--texto); font-size: clamp(1.25rem, 1.1rem + .7vw, 1.6rem); letter-spacing: -.01em; }
+  .pie li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   .pie a:hover { color: var(--texto); }
   @media (max-width: 359px) { .controles { gap: .35rem; } .controles .redondo { width: 42px; } .controles .ancho-doble { width: 56px; } }
   @media (max-width: 460px) { .casa { display: none; } .cabecera > div { padding-block: .5rem .9rem; } }

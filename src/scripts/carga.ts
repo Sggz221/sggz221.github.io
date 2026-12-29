@@ -6,7 +6,7 @@ import { alEntrar, guardar } from './pagina';
 
 const raiz = document.documentElement;
 const RAIZ2 = Math.SQRT2;
-const TEXTO = 'h1, h2, h3, p, time, li, dt, dd, pre, blockquote';
+const TEXTO = 'h1, h2, h3, h4, p, time, li, dt, dd, pre, blockquote';
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Contornos de las líneas de texto, botones e imágenes, en coordenadas del bloque. */

@@ -13,6 +13,10 @@ npm run dev
 
 Se abre en http://localhost:4321.
 
+## Estructura
+
+La portada cuenta todo en un recorrido: quién soy, proyectos, sobre mí, reflexión y, en el pie, contacto. Solo tienen página propia cada proyecto, «Cómo está hecha» y el blog cuando haya entradas. `/proyectos/` y `/sobre-mi/` llevan a su sección.
+
 ## Añadir contenido
 
 La web está en español y en inglés. Cada texto es un archivo en su carpeta de idioma: `es/` o `en/`.
@@ -33,7 +37,7 @@ El texto, en Markdown.
 
 Mientras no haya ninguna entrada, el blog no aparece en ningún sitio. Al publicar la primera vuelven solos el índice, la sección de la portada, la opción de la presentación y el RSS.
 
-**Un proyecto:** crea `src/content/proyectos/es/mi-proyecto.md`, copia la cabecera de `freesla.md` y repite el archivo en `en/`. La captura va en `src/content/proyectos/img/`, mejor en proporción 5:3. Con `destacado: true` sale en el carrusel de la portada, y `orden` decide la posición. Con `enCurso: true` aparece como «En desarrollo». Si no tiene captura, la portada y la página de proyectos dibujan su inicial con puntos.
+**Un proyecto:** crea `src/content/proyectos/es/mi-proyecto.md`, copia la cabecera de `freesla.md` y repite el archivo en `en/`. La captura va en `src/content/proyectos/img/`, mejor en proporción 5:3. `orden` decide su posición en el carrusel de la portada. Con `enCurso: true` aparece como «En desarrollo». Si no tiene captura, el carrusel dibuja su inicial con puntos.
 
 **Clic en un proyecto:** el primero hace que el asistente lo cuente y el segundo abre su página. Si el proyecto no tiene frase en `guion.ts`, se abre directamente. El título siempre va directo.
 
@@ -45,9 +49,9 @@ Mientras no haya ninguna entrada, el blog no aparece en ningún sitio. Al public
 
 **Tu foto:** es `src/assets/perfil.png`. La portada la dibuja con puntos a partir de `perfil-trama.png`, una versión en gris con el fondo negro, y enseña la foto real bajo el puntero o al tocarla. Si cambias la foto, cambia también la trama o bórrala: sin ella, los puntos salen de la propia foto.
 
-**Tu correo y enlaces:** `src/config.ts`.
+**Tu correo y enlaces:** `src/config.ts`. Salen solo en el pie, que es el único sitio de contacto.
 
-**«Sobre mí», trayectoria y tecnologías:** `src/datos/sobre-mi.ts`, en los dos idiomas.
+**«Sobre mí», trayectoria, tecnologías y «Cómo está hecha»:** `src/datos/sobre-mi.ts`, en los dos idiomas.
 
 **La reflexión de la portada:** `REFLEXION`, en `src/datos/guion.ts`. Cada verso lleva su momento de la voz. Sin sonido, las palabras se rellenan al desplazarse.
 

@@ -5,7 +5,7 @@ import Icono from './Icono.astro';
 import { t, type Idioma } from '../i18n';
 interface Props { idioma: Idioma }
 const x = t(Astro.props.idioma).asistente;
-const preguntas = ['visita', 'quien', 'como', 'proyectos', 'contacto', 'repetir', 'dormir'] as const;
+const preguntas = ['visita', 'quien', 'como', 'contacto', 'repetir', 'dormir'] as const;
 ---
 <aside class="asistente" data-asistente hidden transition:persist="asistente" aria-label={x.nombre}>
   <canvas aria-hidden="true"></canvas>
