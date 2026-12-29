@@ -55,11 +55,11 @@ export const TEXTOS = {
       ayuda: 'Puedes usar: npm run portfolio, whoami, ls proyectos, stack, clear y exit.', desconocido: 'zsh: comando no encontrado:', ronca: 'donut.c   3,14 % CPU   girando',
     },
     presentacion: {
-      nombre: 'Presentación', siguiente: 'Siguiente', saltar: 'Saltar', toque: 'Dar un toque al asistente',
+      nombre: 'Presentación', siguiente: 'Siguiente', saltar: 'Saltar', toque: 'Dar un toque a la asistente',
       proyectos: 'Sus proyectos', sobre: 'Quién es Samuel', blog: 'Su blog', visita: 'Enséñamelo todo',
     },
     asistente: {
-      nombre: 'Asistente de la página', abrir: 'Preguntar al asistente', cerrar: 'Cerrar', pregunta: '¿Qué quieres saber?', visita: 'Enséñamelo todo', pausar: 'Pausar la visita', seguir: 'Seguir la visita',
+      nombre: 'Asistente de la página', abrir: 'Preguntar a la asistente', cerrar: 'Cerrar', pregunta: '¿Qué quieres saber?', visita: 'Enséñamelo todo', pausar: 'Pausar la visita', seguir: 'Seguir la visita',
       quien: '¿Quién es Samuel?', como: '¿Cómo está hecha esta web?', proyectos: 'Enséñame sus proyectos', contacto: '¿Cómo hablo con él?', dormir: 'Descansa un rato', repetir: 'Repite la presentación',
     },
   },

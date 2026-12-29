@@ -81,7 +81,7 @@ export const sonidos = {
 const pistas = new Map<string, Promise<AudioBuffer | null>>();
 const pista = (idioma: string) => {
   if (!pistas.has(idioma)) {
-    pistas.set(idioma, fetch(`/voz/${idioma}.mp3`)
+    pistas.set(idioma, fetch(`/voz/gema-${idioma}.mp3`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
       .then((b) => ctx!.decodeAudioData(b)).catch(() => null));
   }

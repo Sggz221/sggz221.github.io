@@ -48,7 +48,7 @@ alEntrar((senal) => {
     campo.oleaje(v ? .75 : .3);
     escena.recitar(v);
     if (v && !contada) {
-      escena.narrar(`ideas-${idioma}`, [inicio, fin]).then((suena) => {
+      escena.narrar([inicio, fin]).then((suena) => {
         // En la visita guiada las palabras avanzan solas aunque no haya voz.
         if (!(suena || mando.guiada) || senal.aborted || !dentro) return;
         contada = true; arranque = performance.now(); seguir();

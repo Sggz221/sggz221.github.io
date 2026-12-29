@@ -316,14 +316,14 @@ function contar(tema: Tema, sitio: HTMLElement) {
   parar();
   anotar(tema);
   hablando = tema;
-  const { texto, tramo, pista = '' } = GUION[idioma][tema] as { texto: string; tramo: readonly [number, number]; pista?: string };
+  const { texto, tramo } = GUION[idioma][tema];
   const dura = (tramo[1] - tramo[0]) * 1000;
   sitio.lang = idioma;
   const palabras = texto.split(' ').map((w) => Object.assign(document.createElement('i'), { textContent: w, className: quieto ? 'dicha' : '' }));
   sitio.replaceChildren(...palabras.flatMap((w) => [w, ' ']));
   return new Promise<void>((fin) => {
     soltar = fin;
-    reproducir(pista + idioma, tramo).then((conVoz) => {
+    reproducir(idioma, tramo).then((conVoz) => {
       if (hablando !== tema || soltar !== fin) { if (conVoz && !hablando) callar(); return; }
       vozReal = conVoz;
       let letras = 0;
@@ -438,10 +438,10 @@ export const escena = {
   despertar() { abrir(false); anotar('hola', 'proyectos'); if (dormido) dormir(false); },
   recitar(v: boolean) { recitando = v; if (v) { abrir(false); if (hablando) parar(); } },
   /** Voz sin bocadillo, para un texto que ya está en la página. Falso si no va a sonar. */
-  async narrar(pista: string, tramo: [number, number]) {
+  async narrar(tramo: [number, number]) {
     if (dormido || !suena()) return false;
     parar(); hablando = 'hola'; vozReal = true;
-    const si = await reproducir(pista, tramo);
+    const si = await reproducir(idioma, tramo);
     if (!si) { hablando = null; return false; }
     relojes.push(window.setTimeout(() => { hablando = null; }, (tramo[1] - tramo[0]) * 1000 + 200));
     return true;

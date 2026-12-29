@@ -53,7 +53,7 @@ Mientras no haya ninguna entrada, el blog no aparece en ningún sitio. Al public
 
 **Índice, botones y otros textos cortos:** `src/i18n.ts`.
 
-**Lo que dice el asistente:** `src/datos/guion.ts`. Las voces están en `public/voz/`: `es.mp3` y `en.mp3` para las páginas, `intro-es.mp3` e `intro-en.mp3` para la presentación, y `extra-es.mp3` y `extra-en.mp3` para las frases añadidas después, y `ideas-es.mp3` e `ideas-en.mp3` para la reflexión y quién es Samuel, y `visita-es.mp3` y `visita-en.mp3` para la visita y el contacto. Cada archivo lleva todas sus frases seguidas; `tramo` indica el segundo en que empieza y acaba cada una. Sin esos archivos funciona igual, solo con subtítulos.
+**Lo que dice la asistente:** `src/datos/guion.ts`. La voz es la de Gema, hecha en ElevenLabs, y está en `public/voz/gema-es.mp3` y `gema-en.mp3`. Cada archivo lleva todas sus frases seguidas; `tramo` indica el segundo en que empieza y acaba cada una. Sin esos archivos funciona igual, solo con subtítulos.
 
 **Colores y tipografía:** las variables del principio de `src/styles/global.css`.
 

@@ -207,7 +207,7 @@ alEntrar((senal) => {
     if (saliendo) return;
     const s = await preguntar(() => x().sonido, [['si', () => x().si], ['no', () => x().no]], guardar('localStorage', 'sonido') === 'no' ? 'no' : 'si');
     if (saliendo) return;
-    ponerSonido(s === 'si', !sola); prepararVoz(`intro-${idioma}`); prepararVoz(idioma); caja!.querySelectorAll<HTMLButtonElement>('[data-lengua]').forEach((b) => { b.disabled = true; });
+    ponerSonido(s === 'si', !sola); prepararVoz(idioma); caja!.querySelectorAll<HTMLButtonElement>('[data-lengua]').forEach((b) => { b.disabled = true; });
     form.querySelector<HTMLElement>('.enviar')!.hidden = true;
     form.classList.add('cargando');
     for (const [i, texto] of x().cargas.entries()) {

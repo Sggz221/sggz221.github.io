@@ -31,8 +31,8 @@ export const sobre: Record<Idioma, Sobre> = {
     ] },
     web: { titulo: 'Cómo está hecha esta web', parrafos: [
       'Es un sitio estático hecho con Astro y TypeScript, con CSS propio y sin framework de interfaz. Los textos son archivos Markdown y de TypeScript, en español y en inglés.',
-      'El mar de puntos del fondo y la lente del carrusel están en WebGL. El asistente, el donut y el retrato se dibujan con Canvas 2D. Los muelles y las animaciones de desplazamiento usan Motion.',
-      'Los clics y los roces se generan al momento con Web Audio. La voz del asistente es de ElevenLabs.',
+      'El mar de puntos del fondo y la lente del carrusel están en WebGL. La asistente, el donut y el retrato se dibujan con Canvas 2D. Los muelles y las animaciones de desplazamiento usan Motion.',
+      'Los clics y los roces se generan al momento con Web Audio. La voz de la asistente es de ElevenLabs.',
       'La he hecho con la ayuda de Claude Code. Cada cambio que subo al repositorio se compila y se publica solo, con GitHub Actions y GitHub Pages.',
     ], codigo: 'Ver el código' },
     contacto: { titulo: 'Contacto', conCorreo: 'Puedes escribirme por correo o por LinkedIn.', sinCorreo: 'La forma más directa de escribirme es LinkedIn.', correo: 'Enviar un correo', linkedin: 'Escribirme en LinkedIn' },
