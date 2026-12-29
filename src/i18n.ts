@@ -56,10 +56,10 @@ export const TEXTOS = {
     },
     presentacion: {
       nombre: 'Presentación', siguiente: 'Siguiente', saltar: 'Saltar', toque: 'Dar un toque al asistente',
-      proyectos: 'Sus proyectos', sobre: 'Quién es Samuel', blog: 'Su blog', inicio: 'Echar un vistazo',
+      proyectos: 'Sus proyectos', sobre: 'Quién es Samuel', blog: 'Su blog', visita: 'Enséñamelo todo',
     },
     asistente: {
-      nombre: 'Asistente de la página', abrir: 'Preguntar al asistente', cerrar: 'Cerrar', pregunta: '¿Qué quieres saber?',
+      nombre: 'Asistente de la página', abrir: 'Preguntar al asistente', cerrar: 'Cerrar', pregunta: '¿Qué quieres saber?', visita: 'Enséñamelo todo', pausar: 'Pausar la visita', seguir: 'Seguir la visita',
       quien: '¿Quién es Samuel?', como: '¿Cómo está hecha esta web?', proyectos: 'Enséñame sus proyectos', contacto: '¿Cómo hablo con él?', dormir: 'Descansa un rato', repetir: 'Repite la presentación',
     },
   },
@@ -107,10 +107,10 @@ export const TEXTOS = {
     },
     presentacion: {
       nombre: 'Introduction', siguiente: 'Next', saltar: 'Skip', toque: 'Give the assistant a poke',
-      proyectos: 'His projects', sobre: 'Who Samuel is', blog: 'His blog', inicio: 'Just look around',
+      proyectos: 'His projects', sobre: 'Who Samuel is', blog: 'His blog', visita: 'Show me everything',
     },
     asistente: {
-      nombre: 'Page assistant', abrir: 'Ask the assistant', cerrar: 'Close', pregunta: 'What would you like to know?',
+      nombre: 'Page assistant', abrir: 'Ask the assistant', cerrar: 'Close', pregunta: 'What would you like to know?', visita: 'Show me everything', pausar: 'Pause the tour', seguir: 'Resume the tour',
       quien: 'Who is Samuel?', como: 'How was this site made?', proyectos: 'Show me his projects', contacto: 'How do I reach him?', dormir: 'Take a break', repetir: 'Play the introduction again',
     },
   },

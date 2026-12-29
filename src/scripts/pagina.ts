@@ -17,3 +17,6 @@ export const guardar = (almacen: 'localStorage' | 'sessionStorage', clave: strin
   } catch { /* sin almacenamiento */ }
   return null;
 };
+
+/** Lo que la visita guiada necesita de cada página, sin tener que importar sus módulos. */
+export const mando: { guiada: boolean; carrusel?: { total: number; mostrar(i: number): void; contar(i: number): Promise<void> } } = { guiada: false };

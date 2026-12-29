@@ -5,7 +5,7 @@ import Icono from './Icono.astro';
 import { t, type Idioma } from '../i18n';
 interface Props { idioma: Idioma }
 const x = t(Astro.props.idioma).asistente;
-const preguntas = ['quien', 'como', 'proyectos', 'contacto', 'repetir', 'dormir'] as const;
+const preguntas = ['visita', 'quien', 'como', 'proyectos', 'contacto', 'repetir', 'dormir'] as const;
 ---
 <aside class="asistente" data-asistente hidden transition:persist="asistente" aria-label={x.nombre}>
   <canvas aria-hidden="true"></canvas>
@@ -16,6 +16,7 @@ const preguntas = ['quien', 'como', 'proyectos', 'contacto', 'repetir', 'dormir'
     <ul>{preguntas.map((p) => <li><button type="button" data-pregunta={p} data-texto={p}>{x[p]}</button></li>)}</ul>
     <button type="button" class="cerrar" data-cerrar aria-label={x.cerrar}><Icono nombre="cerrar" /></button>
   </div>
+  <button type="button" class="boton visita" data-visita hidden><Icono nombre="pausar" /><Icono nombre="seguir" /><span>{x.pausar}</span></button>
 </aside>
 
 <style>
@@ -33,7 +34,7 @@ const preguntas = ['quien', 'como', 'proyectos', 'contacto', 'repetir', 'dormir'
   .globo:global(.visible) { opacity: 1; visibility: visible; pointer-events: auto; cursor: pointer; }
   .globo :global(i) { font-style: normal; opacity: 0; transition: opacity .25s; }
   .globo :global(i.dicha) { opacity: 1; }
-  .globo :global(a) { display: inline-block; margin-top: .4rem; pointer-events: auto; color: var(--acento); }
+  .globo :global(a) { display: inline-flex; align-items: center; min-height: 40px; margin-right: 1.2rem; pointer-events: auto; color: var(--acento); }
   .panel { padding: 1rem .6rem .6rem; pointer-events: auto; }
   .panel p { padding: 0 2.8rem .4rem .7rem; color: var(--suave); }
   .panel ul { list-style: none; padding: 0; }
@@ -42,9 +43,13 @@ const preguntas = ['quien', 'como', 'proyectos', 'contacto', 'repetir', 'dormir'
   .panel li:last-child button { color: var(--suave); }
   .cerrar { position: absolute; right: .3rem; top: .3rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--suave); font: inherit; cursor: pointer; }
   .cerrar:hover { color: var(--texto); }
+  .visita { position: absolute; left: max(1.25rem, env(safe-area-inset-left)); bottom: 1.25rem; pointer-events: auto; background-color: var(--fondo); color: var(--texto); font: inherit; font-size: 1.05rem; font-weight: 500; cursor: pointer; }
+  .visita[hidden] { display: none; }
+  .visita:not(:global(.parada)) :global([data-icono='seguir']), .visita:global(.parada) :global([data-icono='pausar']) { display: none; }
   @media print { .asistente { display: none; } }
 </style>
 
 <script>
   import '../scripts/asistente';
+  import '../scripts/visita';
 </script>

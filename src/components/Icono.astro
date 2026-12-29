@@ -15,9 +15,11 @@ import github from '@tabler/icons/outline/brand-github.svg?raw';
 import linkedin from '@tabler/icons/outline/brand-linkedin.svg?raw';
 import correo from '@tabler/icons/outline/mail.svg?raw';
 import codigo from '@tabler/icons/outline/code.svg?raw';
+import seguir from '@tabler/icons/outline/player-play.svg?raw';
+import pausar from '@tabler/icons/outline/player-pause.svg?raw';
 import cerrar from '@tabler/icons/outline/x.svg?raw';
 
-const iconos = { inicio, proyectos, blog, sobre, salir, derecha, izquierda, volumen, silencio, idioma, rss, github, linkedin, correo, codigo, cerrar };
+const iconos = { inicio, proyectos, blog, sobre, salir, derecha, izquierda, volumen, silencio, idioma, rss, github, linkedin, correo, codigo, seguir, pausar, cerrar };
 interface Props { nombre: keyof typeof iconos }
 const { nombre } = Astro.props;
 const dibujo = iconos[nombre]

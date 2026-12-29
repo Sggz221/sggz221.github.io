@@ -6,8 +6,9 @@
 // La lámina del centro se inclina hacia el puntero. El primer clic pide al asistente que cuente
 // el proyecto y el segundo lo abre.
 import { springValue } from 'motion';
-import { alEntrar, reducido } from './pagina';
+import { alEntrar, mando, reducido } from './pagina';
 import { dibujarInicial } from './puntos';
+import { GUION, type Tema } from '../datos/guion';
 import { sonidos } from './sonido';
 import { contarProyecto, escena as asistente } from './asistente';
 
@@ -216,12 +217,17 @@ alEntrar((senal) => {
   let contado = '';
   const marcar = (s: string) => { contado = s; raiz.classList.toggle('contado', !!s); abrir.tabIndex = s ? 0 : -1; };
   const enlace = () => fichas[mod(Math.round(meta))].querySelector<HTMLAnchorElement>('a')!;
+  // En pantallas anchas se pone junto al texto; si no, junto al título de la sección.
+  const junto = (f: HTMLElement) => (innerWidth >= 1240 ? f.querySelector<HTMLElement>('.ancla') : document.querySelector<HTMLElement>('[data-guia="proyectos"]'));
+  mando.carrusel = {
+    total: N,
+    mostrar(i) { let d = mod(i - Math.round(meta)); if (d > N / 2) d -= N; ir(Math.round(meta) + d); },
+    contar(i) { const s = fichas[i].dataset.ficha!; marcar(s); return s in GUION.es ? asistente.decir(s as Tema, junto(fichas[i])) : new Promise((r) => setTimeout(r, 3500)); },
+  };
   const elegir = () => {
     const f = fichas[mod(Math.round(meta))], s = f.dataset.ficha!;
     if (contado === s) { enlace().click(); return; }
-    // En pantallas anchas se pone junto al texto; si no, junto al título de la sección.
-    const junto = innerWidth >= 1240 ? f.querySelector<HTMLElement>('.ancla') : document.querySelector<HTMLElement>('[data-guia="proyectos"]');
-    if (contarProyecto(s, junto)) marcar(s); else enlace().click();
+    if (contarProyecto(s, junto(f))) marcar(s); else enlace().click();
   };
   abrir.addEventListener('click', () => enlace().click());
   const ir = (n: number) => { if (contado && mod(n) !== mod(Math.round(meta))) { marcar(''); asistente.parar(); } meta = n; seguir(); };
@@ -281,5 +287,5 @@ alEntrar((senal) => {
     rueda = performance.now(); ir(Math.round(meta) + Math.sign(e.deltaX));
   }, { passive: false });
 
-  senal.addEventListener('abort', () => { talla.disconnect(); ver.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); });
+  senal.addEventListener('abort', () => { mando.carrusel = undefined; talla.disconnect(); ver.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); });
 });

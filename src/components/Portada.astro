@@ -55,10 +55,10 @@ const blog = await hayBlog(idioma);
     <button type="button" class="toque" data-toque data-p-aria="toque" aria-label={z.toque}></button>
     <p class="frase" data-frase aria-live="polite"></p>
     <div class="destinos" data-destinos hidden>
+      <button type="button" class="boton principal" data-destino="visita"><Icono nombre="seguir" /><span data-p="visita">{z.visita}</span></button>
       <button type="button" class="boton" data-destino="proyectos"><Icono nombre="proyectos" /><span data-p="proyectos">{z.proyectos}</span></button>
       <button type="button" class="boton" data-destino="sobre"><Icono nombre="sobre" /><span data-p="sobre">{z.sobre}</span></button>
       {blog && <button type="button" class="boton" data-destino="blog"><Icono nombre="blog" /><span data-p="blog">{z.blog}</span></button>}
-      <button type="button" class="boton" data-destino="inicio"><Icono nombre="inicio" /><span data-p="inicio">{z.inicio}</span></button>
     </div>
     <div class="avance">
       <button type="button" class="saltarse" data-saltar data-p="saltar">{z.saltar}</button>
@@ -148,7 +148,12 @@ const blog = await hayBlog(idioma);
   .frase :global(i.dicha) { opacity: 1; }
   .destinos { position: absolute; inset: auto 1.25rem 15%; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
   .destinos[hidden] { display: none; }
-  .destinos .boton { background-color: var(--fondo); font: inherit; font-weight: 500; color: inherit; cursor: pointer; animation: sube .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .destinos .boton:not(.principal) { background-color: var(--fondo); color: inherit; }
+  /* La cuenta atrás de la visita se ve en el propio botón. */
+  .destinos .principal { position: relative; overflow: hidden; }
+  .destinos .principal > span:last-child::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--fondo); transform: scaleX(0); transform-origin: left; }
+  .destinos .principal:global(.cuenta) > span:last-child::after { transform: none; transition: transform 5s linear; }
+  .destinos .boton { font: inherit; font-weight: 500; cursor: pointer; animation: sube .6s cubic-bezier(.2, .8, .2, 1) backwards; }
   .destinos .boton:nth-child(2) { animation-delay: .07s; } .destinos .boton:nth-child(3) { animation-delay: .14s; } .destinos .boton:nth-child(4) { animation-delay: .21s; }
   @keyframes sube { from { opacity: 0; transform: translateY(18px); } }
   .avance { position: absolute; inset: auto 1.25rem clamp(.6rem, 2.5vh, 1.6rem); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: 1060px; margin-inline: auto; }
@@ -176,6 +181,7 @@ const blog = await hayBlog(idioma);
     .salida :global(.carga) { grid-template-columns: minmax(0, 1fr) auto; }
     .salida :global(.carga i) { grid-row: 2; grid-column: 1 / -1; }
     .destinos { inset-block-end: 5.2rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .destinos .principal { grid-column: 1 / -1; justify-content: center; }
     .destinos .boton { padding: .5rem .8rem; line-height: 1.25; text-align: left; }
     .frase { top: 52%; }
     .avance .pasos { gap: 10px; }

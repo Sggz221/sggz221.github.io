@@ -18,7 +18,7 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/content/proyectos/img/`: capturas, en proporción 5:3
 - `src/config.ts`: nombre, enlaces y correo
 - `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí»
-- `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`; las añadidas después, en `extra-{es,en}.mp3`; `quien` y la reflexión (`REFLEXION`), en `ideas-{es,en}.mp3`
+- `src/datos/guion.ts`: frases del asistente y su segundo en `public/voz/{es,en}.mp3`. Las de la presentación llevan `pista` y están en `intro-{es,en}.mp3`; las añadidas después, en `extra-{es,en}.mp3`; `quien` y la reflexión (`REFLEXION`), en `ideas-{es,en}.mp3`; `visita` y `contacto`, en `visita-{es,en}.mp3`
 - `src/styles/global.css`: variables de color, tipografía y estilos comunes
 - `src/components/Retrato.astro`: retrato en puntos. La foto es `src/assets/perfil.png` y los puntos salen de `perfil-trama.png`, la misma en gris y con el fondo a negro. Si cambias una, cambia la otra. Sin foto dibuja las iniciales
 - `src/components/Muro.astro` y `Tarjeta.astro`: muro de proyectos y cada lámina
@@ -26,6 +26,7 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/components/Portada.astro` y `src/scripts/portada.ts`: terminal y presentación, una vez por sesión
 - `src/components/Indice.astro` y `src/scripts/indice.ts`: índice a pantalla completa con el tambor
 - `src/components/Karaoke.astro` y `src/scripts/karaoke.ts`: reflexión narrada de la portada
+- `src/scripts/visita.ts`: visita guiada, sus pasos y cuándo se detiene
 - `src/scripts/puntos.ts`: inicial en puntos para proyectos sin captura
 - `src/scripts/campo.ts`: el fondo de puntos con oleaje, en WebGL
 - `src/components/Asistente.astro` y `src/scripts/asistente.ts`: la pelota de puntos, sus subtítulos y su panel
@@ -55,7 +56,7 @@ La web usa `ClientRouter` para que el asistente y su voz no se corten. Los módu
 
 ## Diseño
 
-Lectura del encargo: portfolio de desarrollador backend, para quien contrata y para otros programadores. Sobrio, elegante y moderno. Manda la profesionalidad sobre el efecto.
+Lectura del encargo: portfolio de desarrollador full-stack, para quien contrata y para otros programadores. Sobrio, elegante y moderno. Manda la profesionalidad sobre el efecto.
 
 Nivel de cada eje, de 1 a 10: variedad de composición 6, movimiento 8, densidad 4.
 
@@ -73,6 +74,7 @@ Las eligió Samuel. No las cambies aunque una regla general diga otra cosa.
 - La terminal deja cambiar el idioma desde el primer momento, en su barra. Por defecto, el del sistema, y si no es español, inglés. Avisa de que la web se disfruta mejor con sonido.
 - Índice en lugar de menú: botones redondos arriba (inicio, idioma, sonido, índice) y un tambor de revólver a pantalla completa. La entrada central es grande y las vecinas se alejan girando. Rueda, dedo y flechas, con un chasquido por entrada. Con movimiento reducido es una lista.
 - Reflexión de la portada: fija en el centro, con el asistente encima. Las palabras se rellenan como un karaoke con la voz o con el desplazamiento.
+- La web se enseña sola. Si el visitante no hace nada, la terminal arranca, la presentación avanza y el asistente recorre proyectos, reflexión, «Sobre mí» y contacto. Cualquier gesto lo detiene al momento (mover el puntero o activar el sonido, no) y un botón deja seguir donde se quedó. Quien se salta la entrada no recibe visita, y con movimiento reducido no hay. Sin respuesta, el sonido se queda apagado.
 - Asistente: una pelota de puntos que se estira hacia donde se mueve y enciende la retícula a su paso. Habla con el visitante y de Samuel en tercera persona, nunca como si fuera él. Dice que la web se ha hecho con ayuda de Claude Code. Cada frase, una vez por sesión, y sin tapar el texto que se está leyendo.
 - Para colocarlo junto a algo, pon `<span class="ancla" data-guia="tema"></span>` a su lado. `tema` es una clave de `guion.ts`.
 - Portada con carrusel de lente: la del centro, nítida; hacia los lados el cristal pinza la imagen, separa sus colores y la deshace en puntos. La del centro se inclina con paralaje hacia el puntero, como las láminas.

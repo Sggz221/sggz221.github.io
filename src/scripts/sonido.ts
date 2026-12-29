@@ -29,9 +29,9 @@ export function despertar() {
   if (ctx.state === 'suspended') ctx.resume();
 }
 
-export function ponerSonido(v: boolean) {
+export function ponerSonido(v: boolean, recordar = true) {
   activo = v;
-  guardar('localStorage', 'sonido', v ? 'si' : 'no');
+  if (recordar) guardar('localStorage', 'sonido', v ? 'si' : 'no');
   if (v) despertar(); else ctx?.suspend();
   oyentes.forEach((fn) => fn(v));
 }

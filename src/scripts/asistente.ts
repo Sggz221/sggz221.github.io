@@ -10,7 +10,7 @@ import { GUION, type Tema } from '../datos/guion';
 import { SITIO } from '../config';
 import { TEXTOS, ruta, type Idioma } from '../i18n';
 import { campo } from './campo';
-import { alEntrar, guardar, reducido } from './pagina';
+import { alEntrar, guardar, reducido, mando } from './pagina';
 import { callar, intensidad, reproducir, sonidos, suena } from './sonido';
 
 const caja = document.querySelector<HTMLElement>('[data-asistente]')!;
@@ -285,6 +285,7 @@ const arrancar = () => { if (!enMarcha) { enMarcha = true; previo = performance.
 document.addEventListener('visibilitychange', arrancar);
 
 let lado = '';
+const pausa = $('[data-visita]');
 function colocar() {
   bola.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
   const pieza = abierto ? panel : globo;
@@ -294,7 +295,7 @@ function colocar() {
   if (!lado) lado = ancla?.dataset.lado === 'izq' || destino().x + sep + w > W - 12 ? 'izq' : 'der';
   if (lado === 'der' && destino().x + sep + w > W - 12) lado = 'izq';
   let x = lado === 'der' ? p.x + sep : p.x - sep - w, y = abierto ? p.y - 40 : p.y + 28 - h;
-  x = Math.max(12, Math.min(W - w - 12, x)); y = Math.max(12, Math.min(H - h - 12, y));
+  x = Math.max(12, Math.min(W - w - 12, x)); y = Math.max(12, Math.min(H - h - (W < 760 && !pausa.hidden ? 78 : 12), y));
   pieza.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 }
 
@@ -337,19 +338,23 @@ function contar(tema: Tema, sitio: HTMLElement) {
 function decir(tema: Tema, sitio: HTMLElement | null = null) {
   const fin = contar(tema, globo);
   ancla = sitio; lado = '';
-  if (tema === 'contacto') globo.append(document.createElement('br'), Object.assign(document.createElement('a'), { href: SITIO.linkedin, textContent: 'LinkedIn', rel: 'me noopener' }));
+  if (tema === 'contacto') {
+    const enlace = (href: string, textContent: string) => Object.assign(document.createElement('a'), { href, textContent, rel: 'me noopener' });
+    globo.append(document.createElement('br'), ...(SITIO.correo ? [enlace(`mailto:${SITIO.correo}`, TEXTOS[idioma].correo)] : []), enlace(SITIO.linkedin, 'LinkedIn'));
+  }
   globo.classList.add('visible');
   fin.then(() => {
     if (hablando) return;
     ancla = null;
-    relojes.push(window.setTimeout(() => globo.classList.remove('visible'), tema === 'contacto' ? 5000 : 1500));
+    relojes.push(window.setTimeout(() => globo.classList.remove('visible'), tema === 'contacto' ? 9000 : 1500));
   });
+  return fin;
 }
 
 /* Lo que hay en pantalla marca de qué se habla. Cada frase se dice una vez por visita. */
 let candidata: Tema | null = null, desde = 0;
 setInterval(() => {
-  if (caja.hidden || dormido || abierto || recitando || modo !== 'pagina' || document.hidden) return;
+  if (caja.hidden || dormido || abierto || recitando || mando.guiada || modo !== 'pagina' || document.hidden) return;
   if (!dichas.has('hola')) { if (!hablando && performance.now() - llegada > 1500) decir('hola'); return; }
   const vista = [...document.querySelectorAll<HTMLElement>('[data-guia]')].find((e) => {
     const r = e.getBoundingClientRect();
@@ -385,7 +390,7 @@ document.addEventListener('keydown', (e) => {
   if (abierto) { abrir(false); bola.focus({ preventScroll: true }); } else parar();
 });
 document.addEventListener('pointerdown', (e) => { if (abierto && !caja.contains(e.target as Node)) abrir(false); });
-if (quieto) panel.querySelector('[data-pregunta="repetir"]')?.parentElement?.remove();
+if (quieto) panel.querySelectorAll('[data-pregunta="repetir"], [data-pregunta="visita"]').forEach((b) => b.parentElement!.remove());
 panel.addEventListener('click', (e) => {
   const cual = (e.target as HTMLElement).closest<HTMLElement>('[data-pregunta]')?.dataset.pregunta;
   if (!cual) return;
@@ -395,6 +400,7 @@ panel.addEventListener('click', (e) => {
   if (cual === 'quien') decir('quien', buscar('quien'));
   if (cual === 'como') decir('web', buscar('web'));
   if (cual === 'contacto') decir('contacto', buscar('contacto'));
+  if (cual === 'visita') document.dispatchEvent(new Event('visita:empezar'));
   if (cual === 'repetir') { guardar('sessionStorage', 'entrada', ''); guardar('sessionStorage', 'dichas', ''); location.assign(ruta(idioma, 'inicio')); }
   if (cual === 'proyectos') {
     dichas.delete('proyectos');
@@ -427,7 +433,9 @@ export const escena = {
     // Se aparta un poco, como quien da un respingo.
     p.vx += (p.x - x) * 3; p.vy += (p.y - y) * 3 - 120;
   },
-  contar, parar,
+  contar, parar, decir,
+  habla: () => !!hablando,
+  despertar() { abrir(false); anotar('hola', 'proyectos'); if (dormido) dormir(false); },
   recitar(v: boolean) { recitando = v; if (v) { abrir(false); if (hablando) parar(); } },
   /** Voz sin bocadillo, para un texto que ya está en la página. Falso si no va a sonar. */
   async narrar(pista: string, tramo: [number, number]) {

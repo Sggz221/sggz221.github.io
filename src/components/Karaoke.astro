@@ -17,7 +17,10 @@ const { idioma } = Astro.props;
         <p data-verso>{texto.split(' ').map((w, i) => <>{i > 0 && ' '}<span>{w}</span></>)}</p>
       ))}
     </div>
-    <a class="boton principal" data-final href={SITIO.linkedin} rel="me noopener"><Icono nombre="linkedin" />{sobre[idioma].contacto.linkedin}</a>
+    <div class="botones" data-final>
+      {SITIO.correo && <a class="boton principal" href={`mailto:${SITIO.correo}`}><Icono nombre="correo" />{sobre[idioma].contacto.correo}</a>}
+      <a class:list={['boton', { principal: !SITIO.correo }]} href={SITIO.linkedin} rel="me noopener"><Icono nombre="linkedin" />{sobre[idioma].contacto.linkedin}</a>
+    </div>
   </div>
 </section>
 <style>
@@ -28,7 +31,7 @@ const { idioma } = Astro.props;
   .karaoke:global(.viva) { height: 340vh; height: 340dvh; }
   .viva .fijo { position: sticky; top: 0; height: 100dvh; align-content: center; padding-top: 20dvh; }
   .viva span { --p: 0%; color: transparent; background: linear-gradient(90deg, var(--texto) var(--p), rgb(253 246 227 / .2) calc(var(--p) + 1%)); background-clip: text; -webkit-background-clip: text; padding-block: .12em; }
-  .viva [data-final] { opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s, --luz .55s, --base .4s, scale .5s cubic-bezier(.3, 1.9, .5, 1); }
+  .viva [data-final] { opacity: 0; visibility: hidden; justify-content: center; transition: opacity .6s, visibility .6s; }
   .viva:global(.dicho) [data-final] { opacity: 1; visibility: visible; }
 </style>
 <script>

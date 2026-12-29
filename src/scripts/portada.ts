@@ -49,6 +49,7 @@ alEntrar((senal) => {
   caja.querySelectorAll<HTMLElement>('[data-lengua]').forEach((b) => en(b, 'click', () => {
     if (idioma === b.dataset.lengua) return;
     idioma = b.dataset.lengua as Idioma; guardar('localStorage', 'idioma', idioma); traducir(); alRepetir?.(); alTraducir?.(); sonidos.tecla();
+    if (!linea.hidden && !tecleando) entretener();
   }));
 
   /* ---------- La ventana flota y se inclina hacia el puntero ---------- */
@@ -90,7 +91,7 @@ alEntrar((senal) => {
   const comando = (texto: string) => imprimir(`*portfolio %* ${texto}`, 'orden');
 
   // Mientras nadie toca nada, la terminal se entretiene sola y siempre vuelve a la misma orden.
-  let turno = 0, tecleando = false;
+  let turno = 0, tecleando = false, usada = false;
   const teclear = async (texto: string, n: number) => {
     for (let i = 1; i <= texto.length; i++) {
       if (n !== turno || senal.aborted) return false;
@@ -129,7 +130,10 @@ alEntrar((senal) => {
     const numeros = [() => 'whoami', () => (idioma === 'es' ? 'ls proyectos' : 'ls projects'), () => 'ps aux | grep donut'];
     for (let i = 0; ; i = (i + 1) % numeros.length) {
       await espera(6500);
-      if (n !== turno || !(await borrar(n))) return;
+      if (n !== turno) return;
+      // Si nadie dice nada, la orden se lanza sola. Quien ya ha escrito algo va a su ritmo.
+      if (!usada && !document.hidden) { alEnviar(); return; }
+      if (!(await borrar(n))) return;
       const o = numeros[i]();
       if (!(await teclear(o, n))) return;
       await espera(420);
@@ -143,7 +147,7 @@ alEntrar((senal) => {
   if (!tactil) orden.focus({ preventScroll: true });
   // Al escribir, manda el visitante. Si lo deja vacío, la terminal vuelve a lo suyo.
   en(orden, 'input', () => {
-    turno++; tecleando = !!orden.value; eco.textContent = orden.value; sonidos.tecla();
+    usada = true; turno++; tecleando = !!orden.value; eco.textContent = orden.value; sonidos.tecla();
     if (!tecleando) entretener();
   });
   en(ventana, 'pointerup', (e: Event) => { if (!tactil && !linea.hidden && !(e.target as Element)?.closest?.('button') && !getSelection()?.toString()) orden.focus({ preventScroll: true }); });
@@ -157,6 +161,7 @@ alEntrar((senal) => {
   };
   en(form, 'submit', (e: Event) => { e.preventDefault(); alEnviar(); });
 
+  let sola = false;
   function preguntar<T extends string>(titulo: () => string, opciones: [T, () => string][], inicial: T) {
     return new Promise<T>((resolver) => {
       const f = document.createElement('fieldset');
@@ -168,9 +173,13 @@ alEntrar((senal) => {
         f.append(l);
       });
       const elegido = () => f.querySelector<HTMLInputElement>('input:checked')!.value as T;
-      f.addEventListener('change', () => { sonidos.tecla(); });
+      // Si nadie contesta, sigue en silencio: el sonido solo se pone con permiso.
+      const solo = setTimeout(() => { f.querySelector<HTMLInputElement>('input[value="no"]')!.checked = true; sola = true; fin(); }, 5500);
+      f.addEventListener('change', () => { clearTimeout(solo); sonidos.tecla(); });
       alTraducir = () => { rotulo.textContent = `? ${titulo()}`; f.querySelectorAll('label span').forEach((e, i) => { e.textContent = opciones[i][1](); }); };
       const fin = () => {
+        if (!f.isConnected) return;
+        clearTimeout(solo);
         const v = elegido(); alTraducir = null;
         f.replaceWith(imprimir(`*✓* ${titulo()}  ${opciones.find(([k]) => k === v)![1]()}`));
         resolver(v);
@@ -198,7 +207,7 @@ alEntrar((senal) => {
     if (saliendo) return;
     const s = await preguntar(() => x().sonido, [['si', () => x().si], ['no', () => x().no]], guardar('localStorage', 'sonido') === 'no' ? 'no' : 'si');
     if (saliendo) return;
-    ponerSonido(s === 'si'); prepararVoz(`intro-${idioma}`); prepararVoz(idioma); caja!.querySelectorAll<HTMLButtonElement>('[data-lengua]').forEach((b) => { b.disabled = true; });
+    ponerSonido(s === 'si', !sola); prepararVoz(`intro-${idioma}`); prepararVoz(idioma); caja!.querySelectorAll<HTMLButtonElement>('[data-lengua]').forEach((b) => { b.disabled = true; });
     form.querySelector<HTMLElement>('.enviar')!.hidden = true;
     form.classList.add('cargando');
     for (const [i, texto] of x().cargas.entries()) {
@@ -242,7 +251,7 @@ alEntrar((senal) => {
       if (tema !== 'puntos') { await o(dicho.then(() => espera(650))); continue; }
       // Espera un rato a que alguien lo toque. Si nadie se anima, sigue.
       const roce = new Promise<void>((r) => { alTocar = r; });
-      await o(roce, dicho.then(() => espera(6000)));
+      await o(roce, dicho.then(() => espera(3000)));
       if (tocado && !saliendo) await o(decir('cosquillas').then(() => espera(350)));
       alTocar = null;
     }
@@ -250,7 +259,16 @@ alEntrar((senal) => {
     pasos.forEach((p, n) => p.classList.toggle('activo', n === 3));
     siguiente.hidden = true; destinos.hidden = false;
     destinos.querySelector<HTMLElement>('button')!.focus({ preventScroll: true });
-    escena.contar('destino', frase);
+    // Sin respuesta, lo enseña todo. Si el puntero se mueve o hay teclado, la cuenta vuelve a empezar.
+    const todo = destinos.querySelector<HTMLElement>('[data-destino="visita"]')!;
+    let cuenta = 0, ultima = 0;
+    const contar = () => {
+      if (saliendo || performance.now() - ultima < 250) return;
+      ultima = performance.now(); clearTimeout(cuenta);
+      todo.classList.remove('cuenta'); void todo.offsetWidth; todo.classList.add('cuenta');
+      cuenta = window.setTimeout(() => { if (!saliendo) terminar('despierto', 'inicio', true); }, 5000);
+    };
+    escena.contar('destino', frase).then(() => { contar(); ['pointermove', 'keydown'].forEach((t) => en(window, t, contar)); });
   }
   let tocado = false, alTocar: (() => void) | null = null;
   en($('[data-toque]'), 'click', (e: MouseEvent) => {
@@ -261,13 +279,14 @@ alEntrar((senal) => {
   en(siguiente, 'click', () => { escena.parar(); avanzar?.(); });
   en(destinos, 'click', (e: Event) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-destino]');
-    if (b) terminar('despierto', b.dataset.destino as Pagina);
+    const d = b?.dataset.destino;
+    if (d) terminar('despierto', d === 'visita' ? 'inicio' : d as Pagina, d === 'visita');
   });
 
   /* ---------- Salida ---------- */
   let saliendo = false;
   const saltar = () => terminar(fase === 'presentacion' ? 'despierto' : 'dormido', 'inicio');
-  function terminar(como: 'dormido' | 'despierto', pagina: Pagina) {
+  function terminar(como: 'dormido' | 'despierto', pagina: Pagina, guiada = false) {
     if (saliendo) return;
     const elegido = !destinos.hidden && fase === 'presentacion';
     saliendo = true; turno++; avanzar?.();
@@ -277,13 +296,14 @@ alEntrar((senal) => {
     escena.parar();
     campo.ventana(null); campo.oleaje(.3); campo.onda(innerWidth / 2, innerHeight * .4, 1.2);
     caja!.classList.add('fuera');
-    escena.acompanar(como, elegido ? 'contigo' : undefined);
+    escena.acompanar(como, guiada ? 'visita' : elegido ? 'contigo' : undefined);
     resto.forEach((e) => { e.inert = false; });
     setTimeout(() => {
       const aqui = idioma === actual && (pagina === 'inicio' || pagina === 'proyectos');
-      if (!aqui) { sinSaludarIdioma(); navigate(pagina === 'proyectos' ? `${ruta(idioma, 'inicio')}#proyectos` : ruta(idioma, pagina)); return; }
+      const guiar = () => { if (guiada) document.dispatchEvent(new Event('visita:empezar')); };
+      if (!aqui) { document.addEventListener('astro:page-load', guiar, { once: true }); sinSaludarIdioma(); navigate(pagina === 'proyectos' ? `${ruta(idioma, 'inicio')}#proyectos` : ruta(idioma, pagina)); return; }
       raiz.classList.remove('portada');
-      document.dispatchEvent(new Event('portada:fin'));
+      document.dispatchEvent(new Event('portada:fin')); guiar();
       if (pagina === 'proyectos') document.getElementById('proyectos')!.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
     }, 380);
   }

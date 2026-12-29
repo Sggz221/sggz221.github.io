@@ -1,5 +1,5 @@
 // Lo que dice el asistente y en qué segundo de /voz/{idioma}.mp3 está cada frase.
-// Las que llevan `pista` están en otro archivo: /voz/intro-{idioma}.mp3, /voz/extra-{idioma}.mp3 o /voz/ideas-{idioma}.mp3.
+// Las que llevan `pista` están en otro archivo: /voz/intro-{idioma}.mp3, /voz/extra-{idioma}.mp3, /voz/ideas-{idioma}.mp3 o /voz/visita-{idioma}.mp3.
 // En español, «Samuel» se graba escrito «Samuél» para que el acento caiga al final.
 // Si cambias un texto, hay que volver a grabar esa pista: mientras tanto se verá solo el subtítulo.
 import type { Idioma } from '../i18n';
@@ -24,7 +24,8 @@ export const GUION = {
     blog: { texto: 'En el blog, Samuel cuenta qué se rompió y cómo lo arregló.', tramo: [40.2, 43.74] },
     trayectoria: { texto: 'Aquí está su trayectoria. Baja despacio: las fechas se escriben solas.', tramo: [44.93, 49.9] },
     claude: { texto: 'Samuel ha creado esta web con la ayuda de Claude Code. A mí también.', tramo: [51.33, 55.95] },
-    contacto: { texto: '¿Quieres hablar con él? Lo más directo es escribirle por LinkedIn.', tramo: [57.4, 61.07] },
+    contacto: { texto: '¿Quieres hablar con él? Aquí tienes cómo escribirle.', tramo: [5.56, 8.5], pista: 'visita-' },
+    visita: { texto: 'Te lo enseño yo. Si quieres ir a tu aire, toca cualquier cosa y me aparto.', tramo: [0, 4.5], pista: 'visita-' },
     quien: { texto: 'Samuel es desarrollador full-stack. Trabaja con .NET, Spring Boot y Angular, y en su tiempo libre hace apps para Mac y juegos web.', tramo: [0, 8.95], pista: 'ideas-' },
     perdido: { texto: 'Por aquí no hay nada. Volvamos al inicio.', tramo: [71.47, 73.98] },
     idioma: { texto: 'Perfecto, seguimos en español.', tramo: [75.33, 77.5] },
@@ -47,7 +48,8 @@ export const GUION = {
     blog: { texto: 'On the blog, Samuel writes about what broke and how he fixed it.', tramo: [38.4, 41.95] },
     trayectoria: { texto: "Here's his path so far. Scroll slowly: the dates write themselves.", tramo: [43.12, 47.74] },
     claude: { texto: 'Samuel built this site with help from Claude Code. Me too.', tramo: [48.91, 52.86] },
-    contacto: { texto: 'Want to talk to him? LinkedIn is the quickest way.', tramo: [53.95, 56.56] },
+    contacto: { texto: "Want to talk to him? Here's how to reach him.", tramo: [6.43, 8.8], pista: 'visita-' },
+    visita: { texto: "I'll show you around. If you'd rather explore on your own, touch anything and I'll step aside.", tramo: [0, 5.25], pista: 'visita-' },
     quien: { texto: 'Samuel is a full-stack developer. He works with .NET, Spring Boot and Angular, and in his spare time he makes Mac apps and web games.', tramo: [0, 8.6], pista: 'ideas-' },
     perdido: { texto: "There's nothing here. Let's head back home.", tramo: [65.71, 68.2] },
     idioma: { texto: 'Great, English it is.', tramo: [69.28, 71.08] },

@@ -3,7 +3,7 @@ import { REFLEXION } from '../datos/guion';
 import type { Idioma } from '../i18n';
 import { escena } from './asistente';
 import { campo } from './campo';
-import { alEntrar, reducido } from './pagina';
+import { alEntrar, mando, reducido } from './pagina';
 
 alEntrar((senal) => {
   const caja = document.querySelector<HTMLElement>('[data-karaoke]');
@@ -49,7 +49,8 @@ alEntrar((senal) => {
     escena.recitar(v);
     if (v && !contada) {
       escena.narrar(`ideas-${idioma}`, [inicio, fin]).then((suena) => {
-        if (!suena || senal.aborted || !dentro) return;
+        // En la visita guiada las palabras avanzan solas aunque no haya voz.
+        if (!(suena || mando.guiada) || senal.aborted || !dentro) return;
         contada = true; arranque = performance.now(); seguir();
       });
     } else if (!v && arranque && hablado < fin) { escena.parar(); arranque = 0; }
