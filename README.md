@@ -53,7 +53,7 @@ Mientras no haya ninguna entrada, el blog no aparece en ningún sitio. Al public
 
 **Índice, botones y otros textos cortos:** `src/i18n.ts`.
 
-**Lo que dice la asistente:** `src/datos/guion.ts`. La voz es la de Gema, hecha en ElevenLabs, y está en `public/voz/gema-es.mp3` y `gema-en.mp3`. Cada archivo lleva todas sus frases seguidas; `tramo` indica el segundo en que empieza y acaba cada una. Sin esos archivos funciona igual, solo con subtítulos.
+**Lo que dice la asistente:** `src/datos/guion.ts`. Las voces son de ElevenLabs: Gema en español (`public/voz/gema-es.mp3`) y Emma en inglés (`public/voz/emma-en.mp3`). Cada archivo lleva todas sus frases seguidas; `tramo` indica el segundo en que empieza y acaba cada una. Sin esos archivos funciona igual, solo con subtítulos.
 
 **Colores y tipografía:** las variables del principio de `src/styles/global.css`.
 

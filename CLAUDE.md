@@ -18,7 +18,7 @@ El repositorio es **público**. Todo lo que se suba lo puede leer cualquiera, es
 - `src/content/proyectos/img/`: capturas, en proporción 5:3
 - `src/config.ts`: nombre, enlaces y correo
 - `src/datos/sobre-mi.ts`: textos, trayectoria y tecnologías de «Sobre mí»
-- `src/datos/guion.ts`: frases de la asistente y de la reflexión (`REFLEXION`), con el segundo en que está cada una en `public/voz/gema-{es,en}.mp3`
+- `src/datos/guion.ts`: frases de la asistente y de la reflexión (`REFLEXION`), con el segundo en que está cada una en `public/voz/gema-es.mp3` y `emma-en.mp3`
 - `src/styles/global.css`: variables de color, tipografía y estilos comunes
 - `src/components/Retrato.astro`: retrato en puntos. La foto es `src/assets/perfil.png` y los puntos salen de `perfil-trama.png`, la misma en gris y con el fondo a negro. Si cambias una, cambia la otra. Sin foto dibuja las iniciales
 - `src/components/Muro.astro` y `Tarjeta.astro`: muro de proyectos y cada lámina
@@ -79,7 +79,7 @@ Las eligió Samuel. No las cambies aunque una regla general diga otra cosa.
 - Para colocarlo junto a algo, pon `<span class="ancla" data-guia="tema"></span>` a su lado. `tema` es una clave de `guion.ts`.
 - Portada con carrusel de lente: la del centro, nítida; hacia los lados el cristal pinza la imagen, separa sus colores y la deshace en puntos. La del centro se inclina con paralaje hacia el puntero, como las láminas.
 - Clic en un proyecto, en el carrusel y en el muro: el primero hace que el asistente lo cuente y muestra «Abrir proyecto»; el segundo lo abre. El título, el teclado y abrir en otra pestaña van directos. Los proyectos no se cuentan solos al pasar de uno a otro.
-- Voz: la de Gema, en los dos idiomas. Por eso el asistente habla en femenino («soy la asistente»). En español «Samuel» lleva el acento al final. Para grabarlo se escribe «Samuél»; en los subtítulos, «Samuel».
+- Voz: Gema en español y Emma en inglés, porque la de Gema falla en inglés. Por eso el asistente habla en femenino («soy la asistente»). En español «Samuel» lleva el acento al final. Para grabarlo se escribe «Samuél»; en los subtítulos, «Samuel».
 - Sonido solo con permiso (la terminal o el botón de la cabecera). Roces casi imperceptibles y clics cortos y graves, sintetizados. Nada de archivos de efectos.
 - En la página de proyectos, láminas sueltas en un muro de dos columnas desiguales (`Muro.astro`), con el texto debajo. Están todos: los que no tienen captura muestran su inicial en puntos. Sin tarjeta que los envuelva.
 - Al pasar el puntero, la lámina entera se inclina como una pieza, con un reflejo en bandas diagonales que se deshacen en puntos. La luz radial del puntero solo se ve en el canto, nunca sobre la captura.

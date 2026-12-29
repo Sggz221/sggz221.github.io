@@ -1,4 +1,4 @@
-// Lo que dice la asistente y en qué segundo de /voz/gema-{idioma}.mp3 está cada frase.
+// Lo que dice la asistente y en qué segundo del audio de su idioma está cada frase: /voz/gema-es.mp3 y /voz/emma-en.mp3.
 // En español, «Samuel» se graba escrito «Samuél» para que el acento caiga al final.
 // Si cambias un texto, hay que volver a grabar ese archivo: mientras tanto se verá solo el subtítulo.
 import type { Idioma } from '../i18n';
@@ -30,28 +30,28 @@ export const GUION = {
     idioma: { texto: 'Perfecto, seguimos en español.', tramo: [43.52, 45.4] },
   },
   en: {
-    saludo: { texto: "Hi! A second ago I was a donut. Now I'm this page's assistant.", tramo: [0.03, 4.55] },
-    creador: { texto: "Samuel made me with help from Claude Code. Me, and everything you're about to see.", tramo: [5.98, 10.7] },
-    puntos: { texto: "I'm just a handful of dots, like the background. Go on, give me a poke.", tramo: [11.74, 15.82] },
-    cosquillas: { texto: 'Hey, that tickles!', tramo: [16.17, 18.0] },
-    destino: { texto: 'So, where do you want to start?', tramo: [18.78, 20.45] },
-    contigo: { texto: "Perfect. I'll come with you.", tramo: [21.18, 22.8] },
-    'shorts-studio': { texto: "Shorts Studio is Samuel's latest project, and it's still in progress. It's a Mac app that takes a 3D video from script to render.", tramo: [70.48, 78.1] },
-    web: { texto: 'Samuel built this site with Astro and TypeScript, with help from Claude Code. The sea of dots and the lens are WebGL, and my voice comes from ElevenLabs.', tramo: [92.0, 101.0] },
-    hola: { texto: "Hi. I'm this page's assistant. I'll keep you company while you get to know Samuel, its author.", tramo: [28.8, 33.8] },
-    proyectos: { texto: "These are Samuel's projects. Click on the one you like and I'll tell you about it.", tramo: [34.54, 38.23] },
-    freesla: { texto: "Freesla turns the MacBook notch into a dynamic island. It's the first thing Samuel has built in Swift.", tramo: [44.7, 50.42] },
-    triviup: { texto: 'TriviUp is real-time trivia contests. It was his final degree project, built with Carlos Cortés.', tramo: [51.7, 57.8] },
-    'howls-in-the-dark': { texto: "In Howls in the Dark, the server is the narrator. That way, nobody can peek at anyone else's cards.", tramo: [58.74, 64.63] },
-    dawazon: { texto: 'Dawazon is an online store Samuel built with a team during his degree.', tramo: [65.58, 69.47] },
-    blog: { texto: 'This is the blog. Everything here is written by Samuel.', tramo: [108.8, 112.1] },
-    trayectoria: { texto: "Here's his path so far. The dates write themselves as you scroll.", tramo: [87.57, 91.06] },
-    claude: { texto: 'Samuel built this site with help from Claude Code. Me too.', tramo: [101.66, 105.05] },
-    contacto: { texto: "Want to talk to him? Here's how to reach him.", tramo: [105.78, 107.9] },
-    visita: { texto: "I'll show you around. If you'd rather explore on your own, touch anything and I'll step aside.", tramo: [23.45, 28.07] },
-    quien: { texto: 'Samuel is a full-stack developer. He works with .NET, Spring Boot and Angular, and in his spare time he makes Mac apps and web games.', tramo: [79.05, 86.9] },
-    perdido: { texto: "There's nothing here. Let's head back home.", tramo: [39.12, 41.35] },
-    idioma: { texto: 'Great, English it is.', tramo: [42.17, 43.72] },
+    saludo: { texto: "Hi! A second ago I was a donut. Now I'm this page's assistant.", tramo: [0.05, 4.9] },
+    creador: { texto: "Samuel made me with help from Claude Code. Me, and everything you're about to see.", tramo: [5.95, 11.25] },
+    puntos: { texto: "I'm just a handful of dots, like the background. Go on, give me a poke.", tramo: [12.22, 16.4] },
+    cosquillas: { texto: 'Hey, that tickles!', tramo: [16.79, 18.9] },
+    destino: { texto: 'So, where do you want to start?', tramo: [19.83, 21.6] },
+    contigo: { texto: "Perfect. I'll come with you.", tramo: [22.55, 24.35] },
+    'shorts-studio': { texto: "Shorts Studio is Samuel's latest project, and it's still in progress. It's a Mac app that takes a 3D video from script to render.", tramo: [77.82, 86.25] },
+    web: { texto: 'Samuel built this site with Astro and TypeScript, with help from Claude Code. The sea of dots and the lens are WebGL, and my voice comes from ElevenLabs.', tramo: [102.03, 111.7] },
+    hola: { texto: "Hi. I'm this page's assistant. I'll keep you company while you get to know Samuel, its author.", tramo: [31.6, 37.05] },
+    proyectos: { texto: "These are Samuel's projects. Click on the one you like and I'll tell you about it.", tramo: [38.05, 42.3] },
+    freesla: { texto: "Freesla turns the MacBook notch into a dynamic island. It's the first thing Samuel has built in Swift.", tramo: [49.68, 56.1] },
+    triviup: { texto: 'TriviUp is real-time trivia contests. It was his final degree project, built with Carlos Cortés.', tramo: [57.24, 63.87] },
+    'howls-in-the-dark': { texto: "In Howls in the Dark, the server is the narrator. That way, nobody can peek at anyone else's cards.", tramo: [65.04, 71.35] },
+    dawazon: { texto: 'Dawazon is an online store Samuel built with a team during his degree.', tramo: [72.38, 76.75] },
+    blog: { texto: 'This is the blog. Everything here is written by Samuel.', tramo: [120.5, 124.3] },
+    trayectoria: { texto: "Here's his path so far. The dates write themselves as you scroll.", tramo: [97.24, 100.95] },
+    claude: { texto: 'Samuel built this site with help from Claude Code. Me too.', tramo: [112.74, 116.3] },
+    contacto: { texto: "Want to talk to him? Here's how to reach him.", tramo: [117.3, 119.5] },
+    visita: { texto: "I'll show you around. If you'd rather explore on your own, touch anything and I'll step aside.", tramo: [25.2, 30.6] },
+    quien: { texto: 'Samuel is a full-stack developer. He works with .NET, Spring Boot and Angular, and in his spare time he makes Mac apps and web games.', tramo: [87.35, 96.2] },
+    perdido: { texto: "There's nothing here. Let's head back home.", tramo: [43.37, 45.93] },
+    idioma: { texto: 'Great, English it is.', tramo: [46.94, 48.65] },
   },
 } as const satisfies Record<Idioma, Record<string, Frase>>;
 
@@ -64,10 +64,10 @@ export const REFLEXION: Record<Idioma, Frase[]> = {
     { texto: 'Samuel puede ayudarte a construir el tuyo.', tramo: [126.87, 129.1] },
   ],
   en: [
-    { texto: 'For years, software has been made for millions of people at once.', tramo: [113.13, 117.15] },
-    { texto: 'With AI, it can also be made for just one.', tramo: [118.2, 121.0] },
-    { texto: 'For the way you work, your quirks, and that problem nobody else has.', tramo: [121.97, 126.05] },
-    { texto: 'Samuel can help you build yours.', tramo: [126.73, 128.62] },
+    { texto: 'For years, software has been made for millions of people at once.', tramo: [125.28, 129.55] },
+    { texto: 'With AI, it can also be made for just one.', tramo: [130.23, 133.5] },
+    { texto: 'For the way you work, your quirks, and that problem nobody else has.', tramo: [134.43, 139.0] },
+    { texto: 'Samuel can help you build yours.', tramo: [139.59, 141.7] },
   ],
 };
 export type Tema = keyof (typeof GUION)['es'];

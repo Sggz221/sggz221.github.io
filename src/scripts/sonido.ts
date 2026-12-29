@@ -78,10 +78,11 @@ export const sonidos = {
 };
 
 /* Voz: un archivo por idioma, con todas las frases seguidas. */
+const VOCES: Record<string, string> = { es: 'gema-es', en: 'emma-en' };
 const pistas = new Map<string, Promise<AudioBuffer | null>>();
 const pista = (idioma: string) => {
   if (!pistas.has(idioma)) {
-    pistas.set(idioma, fetch(`/voz/gema-${idioma}.mp3`)
+    pistas.set(idioma, fetch(`/voz/${VOCES[idioma]}.mp3`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
       .then((b) => ctx!.decodeAudioData(b)).catch(() => null));
   }
